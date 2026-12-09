@@ -1,34 +1,35 @@
-# 🛺 Shobuj Express: Dhaka Dash
+# Shobuj Express — Dhaka Dash
 
-An original 2D pixel-art web browser runner set in Bangladesh — race from dawn village dirt roads to neon-lit Dhaka in Raju's souped-up green CNG auto-rickshaw **"Bijli"** while outrunning **Inspector Babul** across 5 distinct stages.
+An atmospheric 2D runner set across monsoon-soaked Bangladesh — race from misty rural village roads and river ferries into rain-lit Old Dhaka in Raju's weathered green CNG auto-rickshaw **"Bijli"** while outrunning **Inspector Babul** across 5 chapters.
 
-## Play
+## Play Online
 
-Open `index.html` directly in any modern desktop or mobile browser (zero dependencies, zero build step).
+- **Live Web / Mobile Build:** https://wordsquare.app/shobuj-express/
+- Or open `index.html` locally in any modern browser (zero build step required).
 
-## Controls
+## Controls (Touch & Desktop)
 
 | Input | Action |
 | :--- | :--- |
-| `Space` / `↑` / `W` | Bunny-Hop *(hold briefly for higher arc; land on truck & BRTC bus roofs!)* |
-| `↓` / `S` | Two-Wheel Squeeze-Duck *(slip under awnings, toll arms & neon signs; fast-drop in mid-air)* |
-| `1` / `J` | **🔥 CNG Boost** *(30 Gas — nitro smash through barriers & shove police back)* |
-| `2` / `K` | **📢 Air Horn** *(25 Gas — startle cows, clear debris & dizzy-stun Inspector Babul)* |
-| `3` / `L` | **☕ Tea Break** *(25 Gas — garam cha slow-motion focus)* |
-| `4` / `Shift` | **🌀 Spring Jump** *(20 Gas — high-altitude bounce onto double-decker buses)* |
+| **Touch Right / Swipe ↑** or `Space` / `↑` / `W` | Hop *(hold briefly for higher arc; land on truck & BRTC bus roofs; swipe ↑ mid-air for Spring Vault)* |
+| **Touch Left / Swipe ↓** or `↓` / `S` | Two-Wheel Squeeze-Duck *(slip under clotheslines, damp awnings & toll bars; fast-drop mid-air)* |
+| `1` / `J` or **NITRO** | **CNG Nitro** *(30 Pressure — smash barriers & shove police back)* |
+| `2` / `K` or **HORN** | **Air Horn Blast** *(25 Pressure — startle cows, shatter hazards & stun pursuers)* |
+| `3` / `L` or **CHA** | **Garam Cha Focus** *(25 Pressure — slow-motion focus)* |
+| `4` / `Shift` or **VAULT** | **Spring Vault** *(20 Pressure — high-altitude leap onto double-decker buses)* |
 | `P` / `Esc` | Pause |
-| `M` | Mute / Unmute retro Web Audio soundtrack |
+| `M` | Mute / Unmute soundtrack & SFX |
 
-## The 5 Rounds
+## The 5 Chapters
 
-1. **Shonali Gram** *(Dawn)* — Rice paddies, bamboo *cha-er dokan*, mud puddles, cows & ramps
-2. **Haat Bazar Rush** *(Mid-Morning)* — Colorful village market awnings, rolling jackfruits & rideable carts
-3. **Meghna River Ghat** *(High Noon)* — Sailing *nouka* boats, ferry deck gaps & river port crates
-4. **Dhaka Highway** *(Golden Sunset)* — Brick kilns, rideable painted Bangladeshi trucks & toll plaza arms
-5. **Dhaka Night Rush** *(Neon Dusk)* — Curzon Hall skyline, Bangla neon signs, rain reflections, cycle-rickshaws & rideable red BRTC double-decker buses
+1. **I. Shonali Gram** — Monsoon village road with arching rain-trees, murky *pukur* ponds, tin-roofed *chatai* huts, hanging laundry & wandering cattle
+2. **II. Haat Bazar** — Rain-swept rural market lined with lantern-lit stalls, sagging damp tarps & clay pottery
+3. **III. Meghna Ghat** — Overcast river crossing across rusted wet iron ferry decks with drifting wooden *nouka* sailboats
+4. **IV. Dhaka Highway** — Smoky dusk highway past brick kilns (*eet bhata*), rideable painted cargo trucks & toll arms
+5. **V. Old Dhaka Night** — Rain-soaked city noir beneath Curzon Hall's Mughal domes, tangled wires, floral cycle-rickshaws & red BRTC double-decker buses
 
-## Tech
+## Visual & Technical Highlights
 
-- Hand-coded `480×270` crisp nearest-neighbor HTML5 Canvas pixel art (`js/sprites.js`, `js/backgrounds.js`)
-- Procedural retro Web Audio API folk-chiptune music & synthesized SFX (`js/audio.js`)
-- Pure HTML/CSS/Vanilla JS — ready for GitHub Pages out of the box!
+- **Cinematic Oil-Wash Realism (`1280×720` HD Canvas):** Seamless hand-painted monsoon backdrops (`assets/bg_*.jpg`), despilled transparent vehicle/character paintings (`assets/spr_*.png`), real-time volumetric headlight cones, diffused red-blue siren fog bloom, wet-asphalt reflections, slanted monsoon rain with road splash ripples, drifting mist, and 35mm film grain.
+- **Mobile-First Horizontal Design:** Safe-area landscape viewport, automatic portrait rotate prompt with fullscreen orientation lock, multi-touch swipe/hold gestures, haptic feedback, and smoked-glass dual-thumb pads.
+- **Procedural Web Audio Engine:** Synthesized Bengali folk-inspired rhythm, dual-tone CNG air horn, engine/rain effects, and police whistles.

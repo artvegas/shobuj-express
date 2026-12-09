@@ -6,128 +6,126 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#101815" />
-  <title>Shobuj Express: Dhaka Dash</title>
+  <meta name="theme-color" content="#0d110f" />
+  <title>Shobuj Express — Dhaka Dash</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Portrait-mode gentle prompt on mobile devices (with instant Play Anyway option) -->
+  <!-- Portrait-mode gentle prompt on mobile devices -->
   <div id="rotate-overlay" class="rotate-overlay hidden">
     <div class="rotate-card">
-      <div class="rotate-phone-icon">📱</div>
+      <div class="rotate-phone-icon">↻</div>
       <h2>ROTATE FOR LANDSCAPE</h2>
-      <p><strong>Shobuj Express</strong> is crafted for wide horizontal play with dual-thumb touch controls.</p>
+      <p><strong>Shobuj Express</strong> is built for widescreen horizontal play with dual-thumb touch controls.</p>
       <div class="cta-row">
-        <button id="btn-force-landscape" class="pixel-btn primary">⛶ FULLSCREEN LANDSCAPE</button>
-        <button id="btn-dismiss-rotate" class="pixel-btn ghost">PLAY ANYWAY</button>
+        <button id="btn-force-landscape" class="ui-btn primary">FULLSCREEN LANDSCAPE</button>
+        <button id="btn-dismiss-rotate" class="ui-btn ghost">PLAY ANYWAY</button>
       </div>
     </div>
   </div>
 
   <div id="app">
     <div id="arcade-frame">
-      <div class="rickshaw-trim top-trim"></div>
-
       <div id="stage-wrap">
-        <canvas id="game-canvas" width="640" height="360"></canvas>
+        <canvas id="game-canvas" width="1280" height="720"></canvas>
 
-        <!-- Invisible full-canvas touch gesture layer (swipe up/down, tap right to hop, hold left to duck) -->
+        <!-- Full-canvas multi-touch gesture layer -->
         <div id="touch-surface" class="touch-surface hidden" aria-hidden="true"></div>
 
-        <!-- Title / Menu Overlay -->
+        <!-- Title Overlay -->
         <div id="title-overlay" class="overlay active">
           <div class="title-card">
-            <div class="badge-pill">ORIGINAL PIXEL-ART RUNNER • GRAM TO DHAKA</div>
+            <div class="eyebrow">MONSOON RUNNER · GRAM TO DHAKA</div>
             <h1 class="game-title">SHOBUJ EXPRESS</h1>
             <div class="game-subtitle">DHAKA DASH</div>
             <p class="story-blurb">
-              Drive <strong>Raju</strong> &amp; his souped-up CNG <strong>"Bijli"</strong> from misty village roads
-              to rain-lit Dhaka — outrunning <strong>Inspector Babul</strong> across 5 atmospheric stages.
+              Outrun Inspector Babul across rain-soaked Bengal — from misty village roads and river crossings
+              into Old Dhaka before nightfall.
             </p>
 
             <div class="stage-select-row" id="stage-select-row">
-              <button class="stage-chip active" data-stage="0">1. Village</button>
-              <button class="stage-chip" data-stage="1">2. Haat Bazar</button>
-              <button class="stage-chip" data-stage="2">3. River Ghat</button>
-              <button class="stage-chip" data-stage="3">4. Highway</button>
-              <button class="stage-chip" data-stage="4">5. Dhaka Night</button>
+              <button class="stage-chip active" data-stage="0">I. Shonali Gram</button>
+              <button class="stage-chip" data-stage="1">II. Haat Bazar</button>
+              <button class="stage-chip" data-stage="2">III. Meghna Ghat</button>
+              <button class="stage-chip" data-stage="3">IV. Highway</button>
+              <button class="stage-chip" data-stage="4">V. Old Dhaka</button>
             </div>
 
             <div class="cta-row">
-              <button id="btn-start" class="pixel-btn primary">▶ START CHASE</button>
-              <button id="btn-mute-title" class="pixel-btn secondary">🔊 SOUND: ON</button>
-              <button id="btn-fullscreen-title" class="pixel-btn ghost">⛶ FULLSCREEN</button>
+              <button id="btn-start" class="ui-btn primary">BEGIN ESCAPE</button>
+              <button id="btn-mute-title" class="ui-btn secondary">SOUND: ON</button>
+              <button id="btn-fullscreen-title" class="ui-btn ghost">FULLSCREEN</button>
             </div>
 
             <div class="controls-legend">
-              <span><strong>Touch:</strong> Tap/Swipe ↑ Hop • Swipe/Hold ↓ Duck</span>
-              <span><strong>Keys:</strong> <kbd>SPACE</kbd> Hop • <kbd>↓</kbd> Duck • <kbd>1–4</kbd> Abilities</span>
+              <span><strong>Touch:</strong> Tap / Swipe ↑ Hop · Swipe / Hold ↓ Duck</span>
+              <span><strong>Keys:</strong> <kbd>Space</kbd> Hop · <kbd>↓</kbd> Duck · <kbd>1–4</kbd> Abilities</span>
             </div>
           </div>
         </div>
 
         <!-- Stage Intro Banner -->
         <div id="stage-banner" class="banner hidden">
-          <div class="banner-tag" id="banner-round">ROUND 1 / 5</div>
+          <div class="banner-tag" id="banner-round">CHAPTER 1 OF 5</div>
           <div class="banner-title" id="banner-name">SHONALI GRAM</div>
-          <div class="banner-sub" id="banner-sub">Misty Village Road — Hop puddles, cows &amp; bamboo ramps!</div>
+          <div class="banner-sub" id="banner-sub">Monsoon Village Road — Vault puddles &amp; bricks, duck under laundry</div>
         </div>
 
         <!-- Pause Overlay -->
         <div id="pause-overlay" class="overlay hidden">
           <div class="modal-card">
             <h2>PAUSED</h2>
-            <p class="modal-sub">Inspector Babul is catching his breath under a banyan tree...</p>
+            <p class="modal-sub">The monsoon rain hammers the tin roof while the sirens wait...</p>
             <div class="cta-row">
-              <button id="btn-resume" class="pixel-btn primary">▶ RESUME</button>
-              <button id="btn-restart-pause" class="pixel-btn secondary">↻ RETRY</button>
-              <button id="btn-menu-pause" class="pixel-btn ghost">⌂ TITLE</button>
+              <button id="btn-resume" class="ui-btn primary">RESUME</button>
+              <button id="btn-restart-pause" class="ui-btn secondary">RETRY</button>
+              <button id="btn-menu-pause" class="ui-btn ghost">TITLE</button>
             </div>
           </div>
         </div>
 
         <!-- Round Clear Overlay -->
         <div id="clear-overlay" class="overlay hidden">
-          <div class="modal-card clear-card">
-            <div class="badge-pill success">ESCAPE SUCCESSFUL!</div>
-            <h2 id="clear-title">ROUND 1 CLEARED!</h2>
-            <p class="modal-sub" id="clear-flavor">You vaulted the bamboo canal bridge and left Inspector Babul in the mist!</p>
+          <div class="modal-card">
+            <div class="eyebrow success">CHECKPOINT CLEARED</div>
+            <h2 id="clear-title">CHAPTER 1 CLEARED</h2>
+            <p class="modal-sub" id="clear-flavor">You cleared the bamboo canal bridge and left the patrol behind.</p>
             <div class="stats-grid">
               <div class="stat-box"><span>SCORE</span><strong id="clear-score">0</strong></div>
               <div class="stat-box"><span>TAKA</span><strong id="clear-coins">0</strong></div>
               <div class="stat-box"><span>CLOSE SHAVES</span><strong id="clear-shaves">0</strong></div>
             </div>
             <div class="cta-row">
-              <button id="btn-next-round" class="pixel-btn primary">NEXT ROUND ▶</button>
+              <button id="btn-next-round" class="ui-btn primary">CONTINUE JOURNEY →</button>
             </div>
           </div>
         </div>
 
         <!-- Game Over Overlay -->
         <div id="gameover-overlay" class="overlay hidden">
-          <div class="modal-card danger-card">
-            <div class="badge-pill danger" id="gameover-reason">BUSTED BY INSPECTOR BABUL!</div>
-            <h2>METER OFF!</h2>
-            <p class="modal-sub" id="gameover-tip">Swipe ↓ or hold DUCK to slip under clotheslines &amp; awnings. Graze hazards for Close Shave gas!</p>
+          <div class="modal-card">
+            <div class="eyebrow danger" id="gameover-reason">INTERCEPTED BY INSPECTOR BABUL</div>
+            <h2>METER OFF</h2>
+            <p class="modal-sub" id="gameover-tip">Swipe ↓ or hold DUCK to slip under clotheslines &amp; toll bars. Graze hazards for Close Shave gas.</p>
             <div class="stats-grid">
               <div class="stat-box"><span>SCORE</span><strong id="go-score">0</strong></div>
               <div class="stat-box"><span>BEST</span><strong id="go-best">0</strong></div>
-              <div class="stat-box"><span>ROUND</span><strong id="go-round">1 / 5</strong></div>
+              <div class="stat-box"><span>STAGE</span><strong id="go-round">1 / 5</strong></div>
             </div>
             <div class="cta-row">
-              <button id="btn-retry" class="pixel-btn primary">↻ RETRY ROUND</button>
-              <button id="btn-menu-go" class="pixel-btn ghost">⌂ TITLE</button>
+              <button id="btn-retry" class="ui-btn primary">RETRY CHAPTER</button>
+              <button id="btn-menu-go" class="ui-btn ghost">TITLE</button>
             </div>
           </div>
         </div>
 
         <!-- Victory Overlay -->
         <div id="victory-overlay" class="overlay hidden">
-          <div class="modal-card victory-card">
-            <div class="badge-pill success">DHAKA HIGH COURT REACHED!</div>
-            <h2>DEED DELIVERED!</h2>
+          <div class="modal-card">
+            <div class="eyebrow success">CURZON HALL · HIGH COURT REACHED</div>
+            <h2>DEED DELIVERED</h2>
             <p class="modal-sub">
-              Raju &amp; Bijli beat nightfall, saved Grandpa's village sweet shop, and handed Inspector Babul a warm roshogolla!
+              Raju and Bijli outran the monsoon night, delivered the land deed on time, and saved Grandpa's village sweet shop.
             </p>
             <div class="stats-grid">
               <div class="stat-box"><span>TOTAL SCORE</span><strong id="vic-score">0</strong></div>
@@ -135,67 +133,66 @@
               <div class="stat-box"><span>CLOSE SHAVES</span><strong id="vic-shaves">0</strong></div>
             </div>
             <div class="cta-row">
-              <button id="btn-play-again" class="pixel-btn primary">▶ PLAY AGAIN</button>
-              <button id="btn-menu-vic" class="pixel-btn ghost">⌂ STAGES</button>
+              <button id="btn-play-again" class="ui-btn primary">PLAY AGAIN</button>
+              <button id="btn-menu-vic" class="ui-btn ghost">CHAPTERS</button>
             </div>
           </div>
         </div>
 
-        <!-- Top-Right Utility Mini Controls while playing (Pause, Mute, Fullscreen) -->
+        <!-- Top-Right Compact Utility Controls -->
         <div id="top-utility" class="hidden">
           <button class="util-btn" id="btn-pause" title="Pause (P / Esc)">⏸</button>
           <button class="util-btn" id="btn-mute" title="Toggle Sound (M)">🔊</button>
           <button class="util-btn" id="btn-fullscreen" title="Fullscreen Landscape">⛶</button>
         </div>
 
-        <!-- First-Class Dual-Thumb Touch + Keyboard HUD Controls -->
+        <!-- First-Class Dual-Thumb Touch + Desktop Ability Controls -->
         <div id="hud-controls" class="hidden">
           <div class="left-cluster">
-            <button class="thumb-pad duck-pad" id="btn-duck" title="Hold to Squeeze-Duck (Down / S)">
+            <button class="thumb-pad duck-pad" id="btn-duck" title="Hold to Squeeze-Duck (↓ / S)">
               <span class="pad-arrow">↓</span>
               <span class="pad-label">DUCK</span>
             </button>
             <div class="ability-bar">
-              <button class="ab-btn" id="ab-0" data-ab="0" title="CNG Boost (1 or J)">
+              <button class="ab-btn" id="ab-0" data-ab="0" title="CNG Nitro (1 / J)">
                 <span class="ab-key">1</span>
                 <span class="ab-cost">30</span>
-                <span class="ab-icon">🔥</span>
-                <span class="ab-name">BOOST</span>
+                <span class="ab-glyph">▲</span>
+                <span class="ab-name">NITRO</span>
               </button>
-              <button class="ab-btn" id="ab-1" data-ab="1" title="Air Horn (2 or K)">
+              <button class="ab-btn" id="ab-1" data-ab="1" title="Air Horn Blast (2 / K)">
                 <span class="ab-key">2</span>
                 <span class="ab-cost">25</span>
-                <span class="ab-icon">📢</span>
+                <span class="ab-glyph">◎</span>
                 <span class="ab-name">HORN</span>
               </button>
-              <button class="ab-btn" id="ab-2" data-ab="2" title="Tea Break Slow-Mo (3 or L)">
+              <button class="ab-btn" id="ab-2" data-ab="2" title="Garam Cha Slow-Mo (3 / L)">
                 <span class="ab-key">3</span>
                 <span class="ab-cost">25</span>
-                <span class="ab-icon">☕</span>
+                <span class="ab-glyph">◈</span>
                 <span class="ab-name">CHA</span>
               </button>
-              <button class="ab-btn" id="ab-3" data-ab="3" title="Spring Jump (4 or Shift)">
+              <button class="ab-btn" id="ab-3" data-ab="3" title="Spring Vault (4 / Shift)">
                 <span class="ab-key">4</span>
                 <span class="ab-cost">20</span>
-                <span class="ab-icon">🌀</span>
-                <span class="ab-name">SPRING</span>
+                <span class="ab-glyph">⇪</span>
+                <span class="ab-name">VAULT</span>
               </button>
             </div>
           </div>
 
           <div class="right-cluster">
-            <button class="thumb-pad jump-pad" id="btn-jump" title="Tap/Hold to Hop (Space / Up)">
+            <button class="thumb-pad jump-pad" id="btn-jump" title="Tap / Hold to Hop (Space / ↑)">
               <span class="pad-arrow">↑</span>
               <span class="pad-label">HOP</span>
             </button>
           </div>
         </div>
       </div>
-
-      <div class="rickshaw-trim bottom-trim"></div>
     </div>
   </div>
 
+  <script src="js/assets.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/levels.js"></script>
   <script src="js/sprites.js"></script>
