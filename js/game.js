@@ -1,11 +1,11 @@
-// Shobuj Express: Dhaka Dash — Main Game Engine & Loop
+// Shobuj Express: Dhaka Dash — Main Game Engine (640x360 + First-Class Touch & Mobile Landscape)
 (() => {
   const canvas = document.getElementById('game-canvas');
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
 
-  const W = 480;
-  const H = 270;
+  const W = 640;
+  const H = 360;
   const audio = new window.SoundEngine();
   const ROUNDS = window.ROUNDS;
   const ABILITIES = window.ABILITIES;
@@ -17,12 +17,16 @@
   const gameoverOverlay = document.getElementById('gameover-overlay');
   const victoryOverlay = document.getElementById('victory-overlay');
   const hudControls = document.getElementById('hud-controls');
+  const topUtility = document.getElementById('top-utility');
+  const touchSurface = document.getElementById('touch-surface');
   const stageBanner = document.getElementById('stage-banner');
+  const rotateOverlay = document.getElementById('rotate-overlay');
 
   const abButtons = [0, 1, 2, 3].map((i) => document.getElementById(`ab-${i}`));
   const stageChips = Array.from(document.querySelectorAll('.stage-chip'));
 
   let selectedStage = 0;
+  let rotateDismissed = false;
   let bestScore = 0;
   try {
     bestScore = Number(localStorage.getItem('shobuj_best_score') || 0);
@@ -37,14 +41,51 @@
     } catch (_) {}
   }
 
+  function vibrate(pattern) {
+    try {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    } catch (_) {}
+  }
+
+  // Mobile Orientation & Fullscreen Helper
+  function checkOrientation() {
+    const isPortraitMobile = window.innerHeight > window.innerWidth && window.innerWidth < 860;
+    if (isPortraitMobile && !rotateDismissed) {
+      rotateOverlay.classList.remove('hidden');
+    } else {
+      rotateOverlay.classList.add('hidden');
+      if (!isPortraitMobile) rotateDismissed = false;
+    }
+  }
+
+  async function requestFullscreenLandscape() {
+    try {
+      const el = document.documentElement;
+      if (!document.fullscreenElement && el.requestFullscreen) {
+        await el.requestFullscreen();
+      } else if (!document.webkitFullscreenElement && el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+      }
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock('landscape').catch(() => {});
+      }
+    } catch (_) {}
+    rotateDismissed = true;
+    rotateOverlay.classList.add('hidden');
+  }
+
+  window.addEventListener('resize', checkOrientation);
+  window.addEventListener('orientationchange', checkOrientation);
+  checkOrientation();
+
   // Core Game State
   const state = {
-    mode: 'title', // title | playing | paused | clear | gameover | victory
+    mode: 'title',
     roundIdx: 0,
     time: 0,
     camX: 0,
     distance: 0,
-    speed: 160,
+    speed: 215,
     slowdownTimer: 0,
     score: 0,
     coins: 0,
@@ -52,7 +93,7 @@
     combo: 0,
     hearts: 3,
     gas: 65,
-    policeDist: 56, // 0 = busted, 100 = far behind
+    policeDist: 56,
     shakeTimer: 0,
     shakeMag: 0,
     finaleSpawned: false,
@@ -61,11 +102,11 @@
     victoryFireworksTimer: 0,
 
     player: {
-      x: 112,
-      y: 189,
+      x: 148,
+      y: 248,
       vy: 0,
-      w: 50,
-      h: 35,
+      w: 68,
+      h: 48,
       onGround: true,
       ducking: false,
       tilt: 0,
@@ -82,7 +123,7 @@
     },
 
     police: {
-      x: 24,
+      x: 34,
       type: 'moto',
       stunTimer: 0
     },
@@ -94,11 +135,9 @@
     floatingTexts: []
   };
 
-  // Input State
-  const keys = {
-    jump: false,
-    duck: false
-  };
+  // Multi-source Input State (keyboard + thumb pads + swipe gestures)
+  const keys = { jump: false, duck: false };
+  let swipeDuckTimer = 0;
 
   function getRound() {
     return ROUNDS[state.roundIdx] || ROUNDS[0];
@@ -112,12 +151,18 @@
     victoryOverlay.classList.add('hidden');
   }
 
+  function setPlayUIVisible(visible) {
+    hudControls.classList.toggle('hidden', !visible);
+    topUtility.classList.toggle('hidden', !visible);
+    touchSurface.classList.toggle('hidden', !visible);
+  }
+
   function showStageBanner(round) {
     document.getElementById('banner-round').textContent = `ROUND ${round.num} / 5`;
     document.getElementById('banner-name').textContent = round.name;
     document.getElementById('banner-sub').textContent = round.subtitle;
     stageBanner.classList.remove('hidden');
-    state.bannerTimer = 2.6;
+    state.bannerTimer = 2.5;
   }
 
   function startRound(roundIdx, keepScore = false) {
@@ -146,9 +191,12 @@
     state.finaleSpawned = false;
     state.spawnTimer = 1.15;
     state.shakeTimer = 0;
+    swipeDuckTimer = 0;
+    keys.jump = false;
+    keys.duck = false;
 
-    state.player.x = 112;
-    state.player.y = round.groundY - 35;
+    state.player.x = 148;
+    state.player.y = round.groundY - 48;
     state.player.vy = 0;
     state.player.onGround = true;
     state.player.ducking = false;
@@ -162,7 +210,7 @@
 
     state.police.type = round.pursuerType;
     state.police.stunTimer = 0;
-    state.police.x = 24;
+    state.police.x = 34;
 
     state.obstacles = [];
     state.collectibles = [];
@@ -170,28 +218,27 @@
     state.hornWaves = [];
     state.floatingTexts = [];
 
-    // Seed welcoming initial line of coins so player feels instant momentum!
     for (let i = 0; i < 4; i++) {
       state.collectibles.push({
         kind: 'coin',
-        x: 260 + i * 24,
-        y: round.groundY - 22,
+        x: 350 + i * 32,
+        y: round.groundY - 30,
         seed: i * 0.7
       });
     }
 
     hideAllOverlays();
-    hudControls.classList.remove('hidden');
+    setPlayUIVisible(true);
     showStageBanner(round);
     audio.slowMo = false;
     audio.startMusic(roundIdx);
   }
 
-  function addFloatText(x, y, text, color = '#ffe052') {
+  function addFloatText(x, y, text, color = '#f2ca6b') {
     state.floatingTexts.push({ x, y, text, color, life: 1.05, maxLife: 1.05 });
   }
 
-  function spawnParticles(x, y, count, color, vxMin, vxMax, vyMin, vyMax, size = 2, life = 0.45) {
+  function spawnParticles(x, y, count, color, vxMin, vxMax, vyMin, vyMax, size = 3, life = 0.45) {
     for (let i = 0; i < count; i++) {
       state.particles.push({
         x,
@@ -206,18 +253,18 @@
     }
   }
 
-  function triggerShake(mag = 4, dur = 0.22) {
+  function triggerShake(mag = 5, dur = 0.22) {
     state.shakeMag = Math.max(state.shakeMag, mag);
     state.shakeTimer = Math.max(state.shakeTimer, dur);
   }
 
-  // Trigger Jump / Bunny-Hop
   function requestJump() {
     if (state.mode !== 'playing') return;
-    state.player.jumpBuffer = 0.13;
+    swipeDuckTimer = 0;
+    state.player.jumpBuffer = 0.14;
   }
 
-  function executeJump(impulse = -295, isSpring = false) {
+  function executeJump(impulse = -398, isSpring = false) {
     const p = state.player;
     p.vy = impulse;
     p.onGround = false;
@@ -230,57 +277,58 @@
     if (isSpring) {
       p.springVisual = 0.28;
       audio.playSpring();
-      spawnParticles(p.x + 24, p.y + 34, 14, '#34e07c', -70, 50, 10, 95, 2, 0.45);
-      spawnParticles(p.x + 24, p.y + 34, 8, '#f7c948', -50, 50, -30, 50, 2, 0.4);
+      vibrate(20);
+      spawnParticles(p.x + 32, p.y + 46, 16, '#49d17f', -90, 65, 15, 125, 3, 0.45);
+      spawnParticles(p.x + 32, p.y + 46, 10, '#e8b552', -65, 65, -40, 65, 3, 0.4);
     } else {
       audio.playJump();
-      spawnParticles(p.x + 14, p.y + 34, 6, '#e0c9a6', -60, -10, -25, 10, 2, 0.3);
+      vibrate(10);
+      spawnParticles(p.x + 18, p.y + 46, 7, '#d1b38c', -80, -15, -35, 14, 3, 0.3);
     }
   }
 
-  // Trigger any of the 4 Special Abilities
   function useAbility(index) {
     if (state.mode !== 'playing') return;
     const ab = ABILITIES[index];
     if (!ab) return;
     if (state.gas < ab.cost) {
-      addFloatText(state.player.x + 16, state.player.y - 8, 'NEED GAS!', '#ff6b6b');
+      addFloatText(state.player.x + 18, state.player.y - 10, 'NEED GAS!', '#ff6b6b');
       return;
     }
 
     const p = state.player;
     state.gas = Math.max(0, state.gas - ab.cost);
+    vibrate(18);
 
     if (ab.id === 'boost') {
       p.boostTimer = ab.duration;
       state.policeDist = Math.min(96, state.policeDist + 26);
       audio.playBoost();
-      triggerShake(3.5, 0.25);
-      addFloatText(p.x + 12, p.y - 10, '🔥 CNG BOOST!', '#ff9d3b');
-      spawnParticles(p.x - 4, p.y + 22, 18, '#ff7711', -180, -60, -45, 45, 3, 0.45);
-      spawnParticles(p.x - 4, p.y + 22, 10, '#5cf2ff', -160, -50, -30, 30, 2, 0.35);
+      triggerShake(4.5, 0.25);
+      addFloatText(p.x + 16, p.y - 14, 'CNG BOOST!', '#ff9d3b');
+      spawnParticles(p.x - 6, p.y + 30, 20, '#e86814', -240, -80, -60, 60, 4, 0.45);
+      spawnParticles(p.x - 6, p.y + 30, 12, '#6cf2ff', -210, -70, -40, 40, 3, 0.35);
     } else if (ab.id === 'horn') {
       audio.playHorn();
-      triggerShake(2.5, 0.16);
-      state.hornWaves.push({ x: p.x + 36, y: p.y + 18, r: 8, maxR: 155, life: 0.55 });
+      triggerShake(3.2, 0.16);
+      state.hornWaves.push({ x: p.x + 48, y: p.y + 24, r: 10, maxR: 210, life: 0.55 });
       state.police.stunTimer = 2.4;
       state.policeDist = Math.min(96, state.policeDist + 18);
-      addFloatText(p.x + 18, p.y - 12, '📢 PEE-PEE BLAST!', '#ffe052');
+      addFloatText(p.x + 22, p.y - 16, 'PEE-PEE BLAST!', '#f2ca6b');
 
-      // Startle cows & smash brittle obstacles ahead!
       for (const o of state.obstacles) {
-        if (o.x > p.x - 20 && o.x < p.x + 250 && !o.cleared && o.kind !== 'finale_gate') {
+        if (o.x > p.x - 25 && o.x < p.x + 330 && !o.cleared && o.kind !== 'finale_gate') {
           if (o.kind === 'cow') {
             o.scared = true;
             o.cleared = true;
-            o.vy = -170;
+            o.vy = -225;
             state.score += 100;
-            addFloatText(o.x, o.y - 12, 'MOO! +100', '#ffe052');
-          } else if (['haystack', 'jackfruit', 'cones', 'tire', 'barricade'].includes(o.kind)) {
+            addFloatText(o.x, o.y - 16, 'MOO! +100', '#f2ca6b');
+          } else if (['haystack', 'jackfruit', 'cones', 'tire', 'barricade', 'brick_stack'].includes(o.kind)) {
             o.cleared = true;
             state.score += 120;
-            spawnParticles(o.x + o.w * 0.5, o.y + o.h * 0.5, 14, '#f7c948', -60, 120, -110, -20, 3, 0.5);
-            addFloatText(o.x, o.y - 8, 'CLEARED! +120', '#ffe052');
+            spawnParticles(o.x + o.w * 0.5, o.y + o.h * 0.5, 16, '#e8b552', -80, 160, -145, -25, 4, 0.5);
+            addFloatText(o.x, o.y - 10, 'CLEARED! +120', '#f2ca6b');
           }
         }
       }
@@ -288,43 +336,44 @@
       p.teaTimer = ab.duration;
       audio.slowMo = true;
       audio.playTeaSlowMo();
-      addFloatText(p.x + 10, p.y - 12, '☕ GARAM CHA FOCUS!', '#ffcf66');
-      spawnParticles(p.x + 34, p.y + 10, 12, '#ffe49e', -30, 40, -70, -15, 2, 0.65);
+      addFloatText(p.x + 14, p.y - 16, 'GARAM CHA FOCUS!', '#f2c86b');
+      spawnParticles(p.x + 46, p.y + 14, 14, '#ffe49e', -40, 55, -95, -20, 3, 0.65);
     } else if (ab.id === 'spring') {
-      executeJump(-415, true);
-      addFloatText(p.x + 14, p.y - 12, '🌀 SPRING HOP!', '#34e07c');
+      executeJump(-555, true);
+      addFloatText(p.x + 18, p.y - 16, 'SPRING HOP!', '#49d17f');
     }
   }
 
-  // Obstacle & Collectible Spawner per Round
   function spawnWave(round) {
     const gY = round.groundY;
     const pool = round.obstacles;
     const kind = pool[Math.floor(Math.random() * pool.length)];
-    const sx = W + 24;
+    const sx = W + 34;
 
     const defs = {
-      puddle:        { w: 42, h: 8,  y: gY - 4,  soft: true },
-      oil_slick:     { w: 44, h: 8,  y: gY - 4,  soft: true },
-      cow:           { w: 30, h: 24, y: gY - 24, hard: true },
-      haystack:      { w: 28, h: 20, y: gY - 20, hard: true },
-      ramp:          { w: 44, h: 16, y: gY - 16, ramp: true },
-      awning:        { w: 58, h: 14, y: gY - 35, overhead: true }, // duck under!
-      jackfruit:     { w: 16, h: 14, y: gY - 14, soft: true, rollSpeed: 38 },
-      stall:         { w: 36, h: 22, y: gY - 22, rideable: true, hardSide: true },
-      van:           { w: 44, h: 22, y: gY - 22, rideable: true, hardSide: true },
-      ferry_gap:     { w: 48, h: 24, y: gY,      gap: true },
-      crate_stack:   { w: 42, h: 26, y: gY - 26, rideable: true, hardSide: true },
-      hanging_cargo: { w: 46, h: 16, y: gY - 37, overhead: true }, // duck under!
-      truck:         { w: 74, h: 32, y: gY - 32, rideable: true, hardSide: true, rollSpeed: 20 },
-      toll_bar:      { w: 56, h: 12, y: gY - 33, overhead: true }, // duck under!
-      cones:         { w: 22, h: 14, y: gY - 14, soft: true },
-      tire:          { w: 15, h: 15, y: gY - 15, soft: true, rollSpeed: 52 },
-      brtc_bus:      { w: 86, h: 42, y: gY - 42, rideable: true, hardSide: true, rollSpeed: 16 },
-      rickshaw:      { w: 34, h: 24, y: gY - 24, hard: true, rollSpeed: 14 },
-      barricade:     { w: 28, h: 20, y: gY - 20, hard: true },
-      spike_strip:   { w: 32, h: 9,  y: gY - 9,  hard: true },
-      neon_sign_low: { w: 52, h: 14, y: gY - 35, overhead: true } // duck under!
+      puddle:        { w: 58,  h: 11, y: gY - 5,  soft: true },
+      oil_slick:     { w: 60,  h: 11, y: gY - 5,  soft: true },
+      cow:           { w: 42,  h: 32, y: gY - 32, hard: true },
+      brick_stack:   { w: 42,  h: 24, y: gY - 24, rideable: true, hardSide: true },
+      haystack:      { w: 38,  h: 27, y: gY - 27, hard: true },
+      clothesline:   { w: 76,  h: 20, y: gY - 49, overhead: true },
+      ramp:          { w: 60,  h: 22, y: gY - 22, ramp: true },
+      awning:        { w: 78,  h: 18, y: gY - 47, overhead: true },
+      jackfruit:     { w: 22,  h: 19, y: gY - 19, soft: true, rollSpeed: 52 },
+      stall:         { w: 50,  h: 30, y: gY - 30, rideable: true, hardSide: true },
+      van:           { w: 60,  h: 30, y: gY - 30, rideable: true, hardSide: true },
+      ferry_gap:     { w: 66,  h: 32, y: gY,      gap: true },
+      crate_stack:   { w: 56,  h: 35, y: gY - 35, rideable: true, hardSide: true },
+      hanging_cargo: { w: 62,  h: 22, y: gY - 50, overhead: true },
+      truck:         { w: 100, h: 44, y: gY - 44, rideable: true, hardSide: true, rollSpeed: 28 },
+      toll_bar:      { w: 76,  h: 16, y: gY - 45, overhead: true },
+      cones:         { w: 30,  h: 19, y: gY - 19, soft: true },
+      tire:          { w: 20,  h: 20, y: gY - 20, soft: true, rollSpeed: 68 },
+      brtc_bus:      { w: 116, h: 56, y: gY - 56, rideable: true, hardSide: true, rollSpeed: 22 },
+      rickshaw:      { w: 46,  h: 32, y: gY - 32, hard: true, rollSpeed: 18 },
+      barricade:     { w: 38,  h: 27, y: gY - 27, hard: true },
+      spike_strip:   { w: 44,  h: 12, y: gY - 12, hard: true },
+      neon_sign_low: { w: 70,  h: 19, y: gY - 48, overhead: true }
     };
 
     const d = defs[kind];
@@ -352,44 +401,40 @@
     };
     state.obstacles.push(obs);
 
-    // Spawn enticing coin arcs & CNG gas canisters tailored to the obstacle!
     if (obs.ramp) {
       for (let i = 0; i < 4; i++) {
         state.collectibles.push({
           kind: i === 2 ? 'gas' : 'coin',
-          x: sx + 48 + i * 24,
-          y: gY - 64 - Math.sin((i / 3) * Math.PI) * 28,
+          x: sx + 64 + i * 32,
+          y: gY - 86 - Math.sin((i / 3) * Math.PI) * 38,
           seed: i
         });
       }
     } else if (obs.rideable) {
-      // Reward rooftop hops with high Taka coins + occasional Gas Canister!
-      const count = obs.w >= 70 ? 4 : 2;
+      const count = obs.w >= 90 ? 4 : 2;
       for (let i = 0; i < count; i++) {
         state.collectibles.push({
           kind: (i === count - 1 && Math.random() < 0.45) ? 'gas' : 'coin',
-          x: sx + 12 + i * 18,
-          y: obs.y - 18,
+          x: sx + 16 + i * 24,
+          y: obs.y - 24,
           seed: i * 0.9
         });
       }
     } else if (obs.overhead) {
-      // Low coin line encouraging Squeeze-Duck underneath!
       for (let i = 0; i < 3; i++) {
         state.collectibles.push({
           kind: 'coin',
-          x: sx + 8 + i * 18,
-          y: gY - 13,
+          x: sx + 10 + i * 24,
+          y: gY - 18,
           seed: i
         });
       }
     } else if (Math.random() < 0.65) {
-      // Arc over obstacle
       const pickup = Math.random() < 0.28 ? 'gas' : (state.hearts < 3 && Math.random() < 0.14 ? 'cha' : 'coin');
       state.collectibles.push({
         kind: pickup,
-        x: sx + obs.w * 0.5 - 4,
-        y: gY - 52,
+        x: sx + obs.w * 0.5 - 5,
+        y: gY - 70,
         seed: Math.random() * 5
       });
     }
@@ -397,14 +442,13 @@
 
   function spawnFinaleGate(round) {
     state.finaleSpawned = true;
-    addFloatText(W * 0.5 - 50, 82, `★ ${round.finaleName} AHEAD! ★`, '#34e07c');
-    // Pre-finale launch ramp right before the finish arch!
+    addFloatText(W * 0.5 - 70, 108, `* ${round.finaleName} AHEAD! *`, '#49d17f');
     state.obstacles.push({
       kind: 'ramp',
-      x: W + 16,
-      y: round.groundY - 16,
-      w: 44,
-      h: 16,
+      x: W + 22,
+      y: round.groundY - 22,
+      w: 60,
+      h: 22,
       ramp: true,
       seed: 0,
       shaved: true,
@@ -412,10 +456,10 @@
     });
     state.obstacles.push({
       kind: 'finale_gate',
-      x: W + 92,
-      y: round.groundY - 10,
-      w: 44,
-      h: 12,
+      x: W + 124,
+      y: round.groundY - 14,
+      w: 60,
+      h: 16,
       finale: true,
       seed: 0,
       shaved: true,
@@ -430,9 +474,9 @@
   function getPlayerHitbox() {
     const p = state.player;
     if (p.ducking) {
-      return { x: p.x + 8, y: p.y + 18, w: 34, h: 15 };
+      return { x: p.x + 11, y: p.y + 24, w: 46, h: 20 };
     }
-    return { x: p.x + 8, y: p.y + 7, w: 34, h: 26 };
+    return { x: p.x + 11, y: p.y + 9, w: 46, h: 35 };
   }
 
   function hurtPlayer(reasonText, loseHeart, policeDrop) {
@@ -440,18 +484,20 @@
     state.combo = 0;
     state.slowdownTimer = 0.55;
     state.policeDist = Math.max(0, state.policeDist - policeDrop);
-    triggerShake(loseHeart ? 5 : 3, 0.24);
+    triggerShake(loseHeart ? 6.5 : 4, 0.24);
 
     if (loseHeart) {
       state.hearts = Math.max(0, state.hearts - 1);
       p.invulnTimer = 1.15;
       audio.playHit();
-      spawnParticles(p.x + 28, p.y + 20, 14, '#ff5252', -90, 90, -110, 20, 3, 0.5);
-      addFloatText(p.x + 12, p.y - 10, reasonText, '#ff6b6b');
+      vibrate([30, 20, 45]);
+      spawnParticles(p.x + 38, p.y + 26, 16, '#e04850', -120, 120, -145, 25, 4, 0.5);
+      addFloatText(p.x + 16, p.y - 14, reasonText, '#ff7373');
     } else {
       audio.playSplash();
-      spawnParticles(p.x + 28, p.y + 32, 10, '#c48d56', -80, 60, -85, -10, 2, 0.4);
-      addFloatText(p.x + 12, p.y - 10, reasonText, '#ffbe4f');
+      vibrate(18);
+      spawnParticles(p.x + 38, p.y + 42, 12, '#a37b4d', -105, 80, -110, -15, 3, 0.4);
+      addFloatText(p.x + 16, p.y - 14, reasonText, '#f2ca6b');
     }
 
     if (state.hearts <= 0) {
@@ -466,14 +512,12 @@
     audio.slowMo = false;
     audio.stopMusic();
     audio.playWhistle();
-    if (state.score > bestScore) {
-      saveBestScore(state.score);
-    }
+    if (state.score > bestScore) saveBestScore(state.score);
     document.getElementById('gameover-reason').textContent = reason;
     document.getElementById('go-score').textContent = Math.floor(state.score);
     document.getElementById('go-best').textContent = bestScore;
     document.getElementById('go-round').textContent = `${state.roundIdx + 1} / 5`;
-    hudControls.classList.add('hidden');
+    setPlayUIVisible(false);
     gameoverOverlay.classList.remove('hidden');
   }
 
@@ -482,10 +526,8 @@
     audio.slowMo = false;
     audio.stopMusic();
     state.score += 500 + state.hearts * 150;
-    if (state.score > bestScore) {
-      saveBestScore(state.score);
-    }
-    hudControls.classList.add('hidden');
+    if (state.score > bestScore) saveBestScore(state.score);
+    setPlayUIVisible(false);
 
     if (state.roundIdx >= ROUNDS.length - 1) {
       state.mode = 'victory';
@@ -519,31 +561,29 @@
     }
   }
 
-  // Main Update Step
   function update(rawDt) {
     if (state.mode === 'paused') return;
 
     const dt = Math.min(0.05, rawDt);
     state.time += dt;
 
-    // Live animated attract background on Title / Clear / Victory screens!
     if (state.mode !== 'playing') {
       const previewRound = state.mode === 'title' ? ROUNDS[selectedStage] : getRound();
-      state.camX += dt * (previewRound.baseSpeed * 0.55);
+      state.camX += dt * (previewRound.baseSpeed * 0.52);
       state.player.wheelAngle += dt * 12;
-      state.player.y = previewRound.groundY - 35;
+      state.player.y = previewRound.groundY - 48;
       state.police.type = previewRound.pursuerType;
-      state.police.x = 26 + Math.sin(state.time * 2) * 6;
+      state.police.x = 34 + Math.sin(state.time * 2) * 8;
 
       if (state.mode === 'victory') {
         state.victoryFireworksTimer -= dt;
         if (state.victoryFireworksTimer <= 0) {
           state.victoryFireworksTimer = 0.45;
-          const fx = 60 + Math.random() * 360;
-          const fy = 30 + Math.random() * 90;
-          const colors = ['#ffe052', '#34e07c', '#ff47b6', '#3bf4fb', '#ff8a2b'];
+          const fx = 80 + Math.random() * 480;
+          const fy = 40 + Math.random() * 115;
+          const colors = ['#f2ca6b', '#49d17f', '#e03c8a', '#2ec4db', '#ff8a2b'];
           const col = colors[Math.floor(Math.random() * colors.length)];
-          spawnParticles(fx, fy, 18, col, -90, 90, -90, 90, 2, 0.8);
+          spawnParticles(fx, fy, 20, col, -120, 120, -120, 120, 3, 0.8);
         }
         updateParticles(dt);
       }
@@ -553,13 +593,11 @@
     const round = getRound();
     const p = state.player;
 
-    // Banner countdown
     if (state.bannerTimer > 0) {
       state.bannerTimer -= dt;
       if (state.bannerTimer <= 0) stageBanner.classList.add('hidden');
     }
 
-    // Tea Break Slow-Mo affects world flow while keeping player responsive!
     if (p.teaTimer > 0) {
       p.teaTimer = Math.max(0, p.teaTimer - dt);
       if (p.teaTimer === 0) audio.slowMo = false;
@@ -573,82 +611,73 @@
     if (state.slowdownTimer > 0) state.slowdownTimer = Math.max(0, state.slowdownTimer - dt);
     if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
     if (state.police.stunTimer > 0) state.police.stunTimer = Math.max(0, state.police.stunTimer - dt);
+    if (swipeDuckTimer > 0) swipeDuckTimer = Math.max(0, swipeDuckTimer - dt);
 
-    // Compute forward speed
     const progress = Math.min(1, state.distance / round.length);
     let targetSpeed = round.baseSpeed + (round.maxSpeed - round.baseSpeed) * progress;
-    if (p.boostTimer > 0) targetSpeed *= 1.58;
+    if (p.boostTimer > 0) targetSpeed *= 1.56;
     else if (state.slowdownTimer > 0) targetSpeed *= 0.68;
     state.speed += (targetSpeed - state.speed) * Math.min(1, dt * 6);
 
     const dx = state.speed * wdt;
     state.camX += dx;
     state.distance += dx;
-    state.score += dx * 0.12 * (p.boostTimer > 0 ? 2 : 1);
-
-    // Passive slight gas regeneration so abilities never feel dead
+    state.score += dx * 0.095 * (p.boostTimer > 0 ? 2 : 1);
     state.gas = Math.min(100, state.gas + dt * 2.8);
 
-    // Wheel spin & dust/boost trail
-    p.wheelAngle += (state.speed * wdt) * 0.14;
-    if (p.boostTimer > 0 && Math.random() < 0.7) {
-      spawnParticles(p.x - 10, p.y + 23, 2, '#ff8a2b', -140, -60, -25, 25, 2, 0.25);
+    p.wheelAngle += (state.speed * wdt) * 0.11;
+    if (p.boostTimer > 0 && Math.random() < 0.72) {
+      spawnParticles(p.x - 14, p.y + 31, 2, '#ff8a2b', -190, -80, -35, 35, 3, 0.25);
     } else if (p.onGround && Math.random() < 0.25) {
-      const dustCol = round.theme === 'dhaka' ? '#5cf2ff' : (round.theme === 'village' ? '#d9a76a' : '#b8c4cc');
-      spawnParticles(p.x + 8, p.y + 33, 1, dustCol, -55, -20, -18, 2, 2, 0.28);
+      const dustCol = round.theme === 'dhaka' ? '#4fc9de' : (round.theme === 'village' ? '#bfa07a' : '#9eab9e');
+      spawnParticles(p.x + 10, p.y + 45, 1, dustCol, -75, -25, -24, 4, 3, 0.28);
     }
 
-    // --- Player Input & Physics ---
-    if (p.onGround) p.coyoteTimer = 0.09;
+    // --- Physics & Input ---
+    if (p.onGround) p.coyoteTimer = 0.095;
     else p.coyoteTimer = Math.max(0, p.coyoteTimer - dt);
 
     if (p.jumpBuffer > 0) {
       p.jumpBuffer = Math.max(0, p.jumpBuffer - dt);
       if (p.coyoteTimer > 0) {
-        executeJump(-298, false);
+        executeJump(-398, false);
       }
     }
 
-    // Duck / Two-Wheel Squeeze (on ground) or Fast-Drop (in air)
+    const wantDuck = keys.duck || swipeDuckTimer > 0;
     const wasDucking = p.ducking;
-    p.ducking = keys.duck && p.onGround;
-    if (p.ducking && !wasDucking) {
-      audio.playDuck();
-    }
+    p.ducking = wantDuck && p.onGround;
+    if (p.ducking && !wasDucking) audio.playDuck();
     if (p.ducking && Math.random() < 0.35) {
-      spawnParticles(p.x + 12, p.y + 33, 1, '#ffe052', -85, -35, -25, -5, 1, 0.2);
+      spawnParticles(p.x + 16, p.y + 45, 1, '#f2ca6b', -110, -45, -35, -8, 2, 0.2);
     }
-    if (keys.duck && !p.onGround && p.vy < 290) {
-      p.vy += 1200 * dt; // snappy fast-drop!
+    if (wantDuck && !p.onGround && p.vy < 390) {
+      p.vy += 1650 * dt;
     }
 
-    // Variable jump height while holding Jump
-    let grav = 840;
+    let grav = 1120;
     if (keys.jump && p.jumpHoldTimer > 0 && p.vy < 0) {
-      grav = 440;
+      grav = 590;
       p.jumpHoldTimer -= dt;
     } else {
       p.jumpHoldTimer = 0;
     }
 
-    const prevBottom = p.y + 35;
+    const prevBottom = p.y + 48;
     p.vy += grav * dt;
     p.y += p.vy * dt;
 
-    // Ground & Rooftop Resolution
     let landedSurfaceY = round.groundY;
     p.ridingRoof = false;
-
-    // Check if over an open ferry gap
     let overGap = false;
+
     for (const o of state.obstacles) {
-      if (o.gap && p.x + 36 > o.x + 6 && p.x + 14 < o.x + o.w - 6) {
+      if (o.gap && p.x + 48 > o.x + 8 && p.x + 18 < o.x + o.w - 8) {
         overGap = true;
       }
-      // Rideable rooftops (trucks, stalls, crates, red BRTC double-decker buses!)
       if (o.rideable && !o.cleared) {
-        if (p.x + 38 > o.x + 3 && p.x + 10 < o.x + o.w - 3) {
-          if (p.vy >= 0 && prevBottom <= o.y + 10 && p.y + 35 >= o.y) {
+        if (p.x + 52 > o.x + 4 && p.x + 14 < o.x + o.w - 4) {
+          if (p.vy >= 0 && prevBottom <= o.y + 14 && p.y + 48 >= o.y) {
             landedSurfaceY = Math.min(landedSurfaceY, o.y);
             p.ridingRoof = true;
           }
@@ -657,15 +686,15 @@
     }
 
     if (!overGap || p.ridingRoof) {
-      if (p.y + 35 >= landedSurfaceY) {
-        if (!p.onGround && p.vy > 120) {
+      if (p.y + 48 >= landedSurfaceY) {
+        if (!p.onGround && p.vy > 150) {
           p.squash = 0.65;
           if (p.ridingRoof) {
             state.score += 35;
-            addFloatText(p.x + 14, p.y - 6, 'ROOF RIDE! +35', '#34e07c');
+            addFloatText(p.x + 18, p.y - 8, 'ROOF RIDE! +35', '#49d17f');
           }
         }
-        p.y = landedSurfaceY - 35;
+        p.y = landedSurfaceY - 48;
         p.vy = 0;
         p.onGround = true;
       } else {
@@ -673,21 +702,19 @@
       }
     } else {
       p.onGround = false;
-      // Fell into Meghna river gap!
-      if (p.y > round.groundY + 8) {
-        p.y = round.groundY - 40;
-        p.vy = -240;
+      if (p.y > round.groundY + 10) {
+        p.y = round.groundY - 54;
+        p.vy = -320;
         hurtPlayer('SPLASH! RIVER GAP!', true, 22);
         if (state.mode !== 'playing') return;
       }
     }
 
-    // Smooth tilt & squash recovery
-    const targetTilt = p.onGround ? (p.boostTimer > 0 ? -0.1 : 0) : Math.max(-0.28, Math.min(0.22, p.vy * 0.0007));
+    const targetTilt = p.onGround ? (p.boostTimer > 0 ? -0.1 : 0) : Math.max(-0.28, Math.min(0.22, p.vy * 0.00052));
     p.tilt += (targetTilt - p.tilt) * Math.min(1, dt * 11);
     p.squash += (0 - p.squash) * Math.min(1, dt * 12);
 
-    // --- Elastic Police Pursuit Logic ---
+    // --- Elastic Police Pursuit ---
     if (state.police.stunTimer > 0) {
       state.policeDist = Math.min(95, state.policeDist + dt * 9);
     } else if (p.boostTimer > 0) {
@@ -695,15 +722,14 @@
     } else if (state.slowdownTimer > 0) {
       state.policeDist = Math.max(0, state.policeDist - dt * 18);
     } else {
-      // Gentle tension: sirens slowly creep if you don't use boosts/ramps/shaves
       state.policeDist = Math.max(8, state.policeDist - dt * (round.policeBaseSpeed * 2.2));
     }
-    const targetCopX = 72 - state.policeDist * 1.15;
+    const targetCopX = 94 - state.policeDist * 1.5;
     state.police.x += (targetCopX - state.police.x) * Math.min(1, dt * 5);
 
-    // --- Spawning Obstacles & Finale ---
+    // --- Spawning ---
     if (!state.finaleSpawned) {
-      if (state.distance >= round.length - 360) {
+      if (state.distance >= round.length - 480) {
         spawnFinaleGate(round);
       } else {
         state.spawnTimer -= wdt;
@@ -715,47 +741,46 @@
       }
     }
 
-    // --- Obstacles Update & Collision ---
+    // --- Obstacles & Collisions ---
     const pBox = getPlayerHitbox();
     for (let i = state.obstacles.length - 1; i >= 0; i--) {
       const o = state.obstacles[i];
       o.x -= (state.speed + o.rollSpeed) * wdt;
       if (o.scared) {
-        o.vy += 520 * dt;
+        o.vy += 680 * dt;
         o.y += o.vy * dt;
       }
 
-      if (o.finale && !o.cleared && p.x + 36 >= o.x + 12) {
+      if (o.finale && !o.cleared && p.x + 48 >= o.x + 16) {
         o.cleared = true;
         triggerRoundClear();
         return;
       }
 
       if (!o.cleared && !o.gap && !o.finale) {
-        const oBox = { x: o.x + 3, y: o.y + 2, w: Math.max(4, o.w - 6), h: Math.max(4, o.h - 4) };
+        const oBox = { x: o.x + 4, y: o.y + 3, w: Math.max(6, o.w - 8), h: Math.max(6, o.h - 6) };
 
         if (o.ramp) {
-          if (rectsOverlap(pBox, oBox) && p.vy >= -40) {
+          if (rectsOverlap(pBox, oBox) && p.vy >= -55) {
             o.cleared = true;
-            executeJump(-365, false);
+            executeJump(-488, false);
             audio.playRampLaunch();
             state.policeDist = Math.min(96, state.policeDist + 10);
             state.gas = Math.min(100, state.gas + 10);
             state.score += 100;
-            addFloatText(p.x + 12, p.y - 12, 'RAMP LAUNCH! +100', '#ffe052');
+            addFloatText(p.x + 16, p.y - 16, 'RAMP LAUNCH! +100', '#f2ca6b');
           }
         } else if (rectsOverlap(pBox, oBox)) {
-          // Safe if riding on top of a rideable vehicle/stall!
-          const safelyOnRoof = o.rideable && p.y + 35 <= o.y + 9;
+          const safelyOnRoof = o.rideable && p.y + 48 <= o.y + 12;
           if (!safelyOnRoof) {
             if (p.boostTimer > 0) {
-              // Smash right through during CNG Boost!
               o.cleared = true;
               audio.playSmash();
-              triggerShake(3.5, 0.14);
+              triggerShake(4.5, 0.14);
+              vibrate(16);
               state.score += 150;
-              spawnParticles(o.x + o.w * 0.5, o.y + o.h * 0.5, 16, '#ff9d3b', -40, 150, -130, 10, 3, 0.45);
-              addFloatText(o.x, o.y - 10, 'SMASH! +150', '#ff9d3b');
+              spawnParticles(o.x + o.w * 0.5, o.y + o.h * 0.5, 18, '#ff9d3b', -55, 200, -170, 15, 4, 0.45);
+              addFloatText(o.x, o.y - 14, 'SMASH! +150', '#ff9d3b');
             } else if (o.soft) {
               o.cleared = true;
               hurtPlayer(o.kind === 'puddle' ? 'MUD SPLASH!' : 'BUMPED!', false, 14);
@@ -767,13 +792,13 @@
           }
         }
 
-        // Close Shave Detection!
-        if (!o.shaved && !o.cleared && !o.ramp && o.x + o.w < p.x + 8) {
+        // Close Shave Near-Miss
+        if (!o.shaved && !o.cleared && !o.ramp && o.x + o.w < p.x + 11) {
           o.shaved = true;
           const vertGap = o.overhead
             ? Math.abs(pBox.y - (o.y + o.h))
             : Math.abs((pBox.y + pBox.h) - o.y);
-          if (vertGap < 34) {
+          if (vertGap < 46) {
             state.closeShaves++;
             state.combo++;
             const bonus = 75 * Math.min(5, state.combo);
@@ -781,13 +806,13 @@
             state.gas = Math.min(100, state.gas + 12);
             state.policeDist = Math.min(96, state.policeDist + 5);
             audio.playCloseShave();
-            addFloatText(p.x + 12, p.y - 14, `CLOSE SHAVE! +12 GAS`, '#34e07c');
-            spawnParticles(p.x + 26, p.y + 18, 8, '#ffe052', -40, 60, -60, 20, 2, 0.35);
+            addFloatText(p.x + 16, p.y - 18, 'CLOSE SHAVE! +12 GAS', '#49d17f');
+            spawnParticles(p.x + 34, p.y + 24, 9, '#f2ca6b', -55, 80, -80, 25, 3, 0.35);
           }
         }
       }
 
-      if (o.x + o.w < -100 || o.y > H + 60) {
+      if (o.x + o.w < -140 || o.y > H + 80) {
         state.obstacles.splice(i, 1);
       }
     }
@@ -796,48 +821,47 @@
     for (let i = state.collectibles.length - 1; i >= 0; i--) {
       const c = state.collectibles[i];
       c.x -= state.speed * wdt;
-      const cBox = { x: c.x - 2, y: c.y - 2, w: 14, h: 14 };
+      const cBox = { x: c.x - 3, y: c.y - 3, w: 18, h: 18 };
       if (rectsOverlap(pBox, cBox)) {
         if (c.kind === 'coin') {
           state.coins++;
           state.score += 50;
           state.gas = Math.min(100, state.gas + 3);
           audio.playCoin();
-          spawnParticles(c.x + 4, c.y + 4, 6, '#ffe052', -40, 40, -60, 10, 2, 0.3);
+          spawnParticles(c.x + 5, c.y + 5, 6, '#f2ca6b', -55, 55, -80, 15, 2, 0.3);
         } else if (c.kind === 'gas') {
           state.gas = Math.min(100, state.gas + 32);
           state.score += 100;
           audio.playGas();
-          addFloatText(c.x, c.y - 6, '+32 CNG GAS!', '#34e07c');
-          spawnParticles(c.x + 4, c.y + 4, 10, '#34e07c', -55, 55, -75, 15, 2, 0.4);
+          addFloatText(c.x, c.y - 8, '+32 CNG GAS!', '#49d17f');
+          spawnParticles(c.x + 5, c.y + 5, 11, '#49d17f', -70, 70, -95, 20, 3, 0.4);
         } else if (c.kind === 'cha') {
           state.hearts = Math.min(3, state.hearts + 1);
           state.gas = Math.min(100, state.gas + 20);
           state.score += 150;
           audio.playGas();
-          addFloatText(c.x, c.y - 8, 'GARAM CHA! +1 ♥', '#ffae42');
-          spawnParticles(c.x + 4, c.y + 4, 12, '#ffcf66', -55, 55, -75, 15, 2, 0.45);
+          addFloatText(c.x, c.y - 10, 'GARAM CHA! +1 ♥', '#e8a848');
+          spawnParticles(c.x + 5, c.y + 5, 13, '#f5c76b', -70, 70, -95, 20, 3, 0.45);
         }
         state.collectibles.splice(i, 1);
         continue;
       }
-      if (c.x < -30) state.collectibles.splice(i, 1);
+      if (c.x < -40) state.collectibles.splice(i, 1);
     }
 
-    // --- Horn Shockwaves ---
+    // Horn Shockwaves
     for (let i = state.hornWaves.length - 1; i >= 0; i--) {
       const hw = state.hornWaves[i];
-      hw.r += dt * 320;
+      hw.r += dt * 420;
       hw.life -= dt;
       if (hw.life <= 0) state.hornWaves.splice(i, 1);
     }
 
     updateParticles(dt);
 
-    // Floating Texts
     for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
       const ft = state.floatingTexts[i];
-      ft.y -= dt * 24;
+      ft.y -= dt * 32;
       ft.life -= dt;
       if (ft.life <= 0) state.floatingTexts.splice(i, 1);
     }
@@ -850,65 +874,59 @@
       const pt = state.particles[i];
       pt.x += pt.vx * dt;
       pt.y += pt.vy * dt;
-      pt.vy += 240 * dt;
+      pt.vy += 320 * dt;
       pt.life -= dt;
       if (pt.life <= 0) state.particles.splice(i, 1);
     }
   }
 
-  // Main Render Step
   function render() {
     const round = state.mode === 'title' ? ROUNDS[selectedStage] : getRound();
     ctx.save();
 
-    // Screen Shake
     if (state.shakeTimer > 0) {
       const sx = Math.round((Math.random() * 2 - 1) * state.shakeMag);
       const sy = Math.round((Math.random() * 2 - 1) * state.shakeMag);
       ctx.translate(sx, sy);
     }
 
-    // 1. Parallax World
+    // 1. Moody Earthy Parallax World
     window.Backgrounds.drawWorld(ctx, round, state.camX, state.time, round.groundY);
 
     // 2. Obstacles & Collectibles
-    for (const o of state.obstacles) {
-      window.PixelArt.drawObstacle(ctx, o, state.time);
-    }
-    for (const c of state.collectibles) {
-      window.PixelArt.drawCollectible(ctx, c, state.time);
-    }
+    for (const o of state.obstacles) window.PixelArt.drawObstacle(ctx, o, state.time);
+    for (const c of state.collectibles) window.PixelArt.drawCollectible(ctx, c, state.time);
 
     // 3. Police Pursuer
     window.PixelArt.drawPolice(ctx, state.police, state.time, round.groundY);
 
-    // 4. Ground shadow beneath Bijli
-    const shadowScale = Math.max(0.35, 1 - (round.groundY - (state.player.y + 35)) / 110);
-    ctx.fillStyle = 'rgba(0,0,0,0.32)';
+    // 4. Soft Ground Shadow under Bijli
+    const shadowScale = Math.max(0.35, 1 - (round.groundY - (state.player.y + 48)) / 145);
+    ctx.fillStyle = 'rgba(10, 14, 10, 0.36)';
     ctx.fillRect(
-      Math.round(state.player.x + 8 + (1 - shadowScale) * 16),
-      round.groundY - 2,
-      Math.round(36 * shadowScale),
-      4
+      Math.round(state.player.x + 11 + (1 - shadowScale) * 22),
+      round.groundY - 3,
+      Math.round(48 * shadowScale),
+      5
     );
 
-    // 5. Raju + "Bijli" CNG Auto-Rickshaw!
-    const isNight = round.theme === 'dhaka' || round.theme === 'highway';
-    window.PixelArt.drawCNG(ctx, state.player, state.time, isNight);
+    // 5. Raju + "Bijli" CNG Auto-Rickshaw
+    const isDim = round.theme === 'dhaka' || round.theme === 'highway';
+    window.PixelArt.drawCNG(ctx, state.player, state.time, isDim);
 
-    // 6. Horn Sonic Shockwave Rings
+    // 6. Horn Sonic Shockwaves
     for (const hw of state.hornWaves) {
       ctx.save();
       ctx.globalAlpha = Math.max(0, hw.life / 0.55);
-      ctx.strokeStyle = '#ffe052';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#f2ca6b';
+      ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.arc(hw.x | 0, hw.y | 0, hw.r | 0, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#fff8e0';
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(hw.x | 0, hw.y | 0, Math.max(2, (hw.r - 6) | 0), 0, Math.PI * 2);
+      ctx.arc(hw.x | 0, hw.y | 0, Math.max(3, (hw.r - 8) | 0), 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
@@ -921,37 +939,37 @@
     }
     ctx.globalAlpha = 1;
 
-    // 8. Weather & Atmospheric Overlays
-    window.Backgrounds.drawWeather(ctx, round, state.time);
+    // 8. Moody Volumetric Sunbeams, Foreground Depth Silhouettes, Rain & Earthy Vignette!
+    window.Backgrounds.drawAtmosphere(ctx, round, state.camX, state.time);
 
-    // CNG Boost speed lines!
+    // Speed lines during CNG Boost
     if (state.mode === 'playing' && state.player.boostTimer > 0) {
-      ctx.fillStyle = 'rgba(255, 240, 170, 0.38)';
-      for (let i = 0; i < 10; i++) {
-        const ly = (i * 29 + Math.floor(state.time * 120)) % H;
-        const lx = ((i * 83 - state.time * 900) % W + W) % W;
-        ctx.fillRect(lx | 0, ly | 0, 38, 1);
+      ctx.fillStyle = 'rgba(255, 240, 175, 0.34)';
+      for (let i = 0; i < 12; i++) {
+        const ly = (i * 34 + Math.floor(state.time * 150)) % H;
+        const lx = ((i * 107 - state.time * 1150) % W + W) % W;
+        ctx.fillRect(lx | 0, ly | 0, 52, 1);
       }
     }
 
-    // Tea Break warm golden tint
+    // Warm Golden Tea Break Focus Filter
     if (state.mode === 'playing' && state.player.teaTimer > 0) {
-      ctx.fillStyle = 'rgba(255, 190, 75, 0.14)';
+      ctx.fillStyle = 'rgba(232, 172, 72, 0.14)';
       ctx.fillRect(0, 0, W, H);
     }
 
-    // 9. Floating Score / Close Shave Popups
-    ctx.font = 'bold 8px monospace';
+    // 9. Floating Score & Stunt Text
+    ctx.font = 'bold 10px monospace';
     for (const ft of state.floatingTexts) {
       ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
-      ctx.fillStyle = '#081217';
+      ctx.fillStyle = '#09120e';
       ctx.fillText(ft.text, (ft.x | 0) + 1, (ft.y | 0) + 1);
       ctx.fillStyle = ft.color;
       ctx.fillText(ft.text, ft.x | 0, ft.y | 0);
     }
     ctx.globalAlpha = 1;
 
-    // 10. In-Canvas Pixel HUD (only while playing or paused)
+    // 10. Pixel HUD
     if (state.mode === 'playing' || state.mode === 'paused') {
       window.PixelArt.drawHUD(ctx, state, round, state.time);
     }
@@ -959,7 +977,6 @@
     ctx.restore();
   }
 
-  // Loop
   let lastTs = 0;
   function loop(ts) {
     if (!lastTs) lastTs = ts;
@@ -971,7 +988,7 @@
   }
   requestAnimationFrame(loop);
 
-  // --- Controls & UI Wiring ---
+  // --- Controls, Pause & First-Class Touch Gestures ---
   function togglePause() {
     if (state.mode === 'playing') {
       state.mode = 'paused';
@@ -991,9 +1008,7 @@
 
   window.addEventListener('keydown', (e) => {
     const code = e.code;
-    if (['Space', 'ArrowUp', 'ArrowDown', 'KeyW', 'KeyS'].includes(code)) {
-      e.preventDefault();
-    }
+    if (['Space', 'ArrowUp', 'ArrowDown', 'KeyW', 'KeyS'].includes(code)) e.preventDefault();
 
     if (state.mode === 'title' && (code === 'Space' || code === 'Enter')) {
       startRound(selectedStage, false);
@@ -1007,7 +1022,6 @@
       startRound(state.roundIdx, false);
       return;
     }
-
     if (code === 'KeyP' || code === 'Escape') {
       togglePause();
       return;
@@ -1023,9 +1037,7 @@
       if (!keys.jump) requestJump();
       keys.jump = true;
     }
-    if (code === 'ArrowDown' || code === 'KeyS') {
-      keys.duck = true;
-    }
+    if (code === 'ArrowDown' || code === 'KeyS') keys.duck = true;
     if (code === 'Digit1' || code === 'KeyJ') useAbility(0);
     if (code === 'Digit2' || code === 'KeyK') useAbility(1);
     if (code === 'Digit3' || code === 'KeyL') useAbility(2);
@@ -1037,6 +1049,60 @@
     if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.duck = false;
   });
 
+  // First-Class Full-Screen Touch Gestures (Tap/Hold Right = Hop, Swipe Up = Hop/Spring, Swipe Down / Hold Left = Duck!)
+  const activeTouches = new Map();
+  touchSurface.addEventListener('pointerdown', (e) => {
+    if (state.mode !== 'playing') return;
+    e.preventDefault();
+    const rect = touchSurface.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / rect.width;
+    const isRightSide = relX >= 0.42;
+
+    activeTouches.set(e.pointerId, {
+      startX: e.clientX,
+      startY: e.clientY,
+      swiped: false,
+      side: isRightSide ? 'right' : 'left'
+    });
+
+    if (isRightSide) {
+      requestJump();
+      keys.jump = true;
+    } else {
+      keys.duck = true;
+    }
+  });
+
+  touchSurface.addEventListener('pointermove', (e) => {
+    const t = activeTouches.get(e.pointerId);
+    if (!t || t.swiped || state.mode !== 'playing') return;
+    const dy = e.clientY - t.startY;
+    if (dy < -28) {
+      t.swiped = true;
+      keys.duck = false;
+      if (!state.player.onGround && state.gas >= 20) {
+        useAbility(3); // Mid-air swipe up triggers Spring Jump!
+      } else {
+        requestJump();
+        keys.jump = true;
+      }
+    } else if (dy > 28) {
+      t.swiped = true;
+      keys.jump = false;
+      swipeDuckTimer = 0.55; // Smooth timed duck after swipe down!
+    }
+  });
+
+  function endSurfaceTouch(e) {
+    const t = activeTouches.get(e.pointerId);
+    if (!t) return;
+    if (t.side === 'right') keys.jump = false;
+    if (t.side === 'left') keys.duck = false;
+    activeTouches.delete(e.pointerId);
+  }
+  touchSurface.addEventListener('pointerup', endSurfaceTouch);
+  touchSurface.addEventListener('pointercancel', endSurfaceTouch);
+
   // Stage Select Chips
   stageChips.forEach((chip) => {
     chip.addEventListener('click', () => {
@@ -1045,7 +1111,7 @@
     });
   });
 
-  // Buttons
+  // Navigation & Action Buttons
   document.getElementById('btn-start').addEventListener('click', () => startRound(selectedStage, false));
   document.getElementById('btn-resume').addEventListener('click', togglePause);
   document.getElementById('btn-restart-pause').addEventListener('click', () => startRound(state.roundIdx, false));
@@ -1053,11 +1119,19 @@
   document.getElementById('btn-retry').addEventListener('click', () => startRound(state.roundIdx, false));
   document.getElementById('btn-play-again').addEventListener('click', () => startRound(0, false));
 
+  document.getElementById('btn-force-landscape').addEventListener('click', requestFullscreenLandscape);
+  document.getElementById('btn-dismiss-rotate').addEventListener('click', () => {
+    rotateDismissed = true;
+    rotateOverlay.classList.add('hidden');
+  });
+  document.getElementById('btn-fullscreen-title').addEventListener('click', requestFullscreenLandscape);
+  document.getElementById('btn-fullscreen').addEventListener('click', requestFullscreenLandscape);
+
   function goToTitle() {
     state.mode = 'title';
     audio.stopMusic();
     hideAllOverlays();
-    hudControls.classList.add('hidden');
+    setPlayUIVisible(false);
     stageBanner.classList.add('hidden');
     titleOverlay.classList.remove('hidden');
   }
@@ -1076,32 +1150,47 @@
   });
   document.getElementById('btn-pause').addEventListener('click', togglePause);
 
-  // Ability HUD Buttons
+  // Ability HUD Buttons (multi-touch safe!)
   abButtons.forEach((btn, i) => {
     btn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
+      e.stopPropagation();
       useAbility(i);
     });
   });
 
-  // On-Screen Hop & Duck Buttons (Touch + Mouse friendly)
+  // Ergonomic Dual-Thumb Pads (HOP & DUCK)
   const btnJump = document.getElementById('btn-jump');
   const btnDuck = document.getElementById('btn-duck');
+
   btnJump.addEventListener('pointerdown', (e) => {
     e.preventDefault();
+    e.stopPropagation();
+    btnJump.classList.add('pressed');
     requestJump();
     keys.jump = true;
   });
-  btnJump.addEventListener('pointerup', () => { keys.jump = false; });
-  btnJump.addEventListener('pointerleave', () => { keys.jump = false; });
+  const releaseJump = () => {
+    btnJump.classList.remove('pressed');
+    keys.jump = false;
+  };
+  btnJump.addEventListener('pointerup', releaseJump);
+  btnJump.addEventListener('pointercancel', releaseJump);
+  btnJump.addEventListener('pointerleave', releaseJump);
 
   btnDuck.addEventListener('pointerdown', (e) => {
     e.preventDefault();
+    e.stopPropagation();
+    btnDuck.classList.add('pressed');
     keys.duck = true;
   });
-  btnDuck.addEventListener('pointerup', () => { keys.duck = false; });
-  btnDuck.addEventListener('pointerleave', () => { keys.duck = false; });
+  const releaseDuck = () => {
+    btnDuck.classList.remove('pressed');
+    keys.duck = false;
+  };
+  btnDuck.addEventListener('pointerup', releaseDuck);
+  btnDuck.addEventListener('pointercancel', releaseDuck);
+  btnDuck.addEventListener('pointerleave', releaseDuck);
 
-  // Expose tiny debug hook for automated smoke checks if needed
   window.__SHOBUJ_STATE__ = state;
 })();
