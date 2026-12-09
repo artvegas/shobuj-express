@@ -17,8 +17,8 @@
   const clearOverlay = document.getElementById('clear-overlay');
   const gameoverOverlay = document.getElementById('gameover-overlay');
   const victoryOverlay = document.getElementById('victory-overlay');
-  const hudControls = document.getElementById('hud-controls');
-  const topUtility = document.getElementById('top-utility');
+  const railLeft = document.getElementById('rail-left');
+  const railRight = document.getElementById('rail-right');
   const touchSurface = document.getElementById('touch-surface');
   const stageBanner = document.getElementById('stage-banner');
   const rotateOverlay = document.getElementById('rotate-overlay');
@@ -150,8 +150,8 @@
   }
 
   function setPlayUIVisible(visible) {
-    hudControls.classList.toggle('hidden', !visible);
-    topUtility.classList.toggle('hidden', !visible);
+    railLeft.classList.toggle('hidden', !visible);
+    railRight.classList.toggle('hidden', !visible);
     touchSurface.classList.toggle('hidden', !visible);
   }
 
@@ -160,7 +160,7 @@
     document.getElementById('banner-name').textContent = round.name;
     document.getElementById('banner-sub').textContent = round.subtitle;
     stageBanner.classList.remove('hidden');
-    state.bannerTimer = 2.6;
+    state.bannerTimer = 1.45;
   }
 
   function startRound(roundIdx, keepScore = false) {

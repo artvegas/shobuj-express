@@ -136,10 +136,29 @@ const PixelArt = (() => {
       ctx.fill();
     }
 
-    // Painted Option D CNG Sprite
+    // Painted Watercolor CNG Sprite
     if (img) {
       ctx.drawImage(img, x, by, w, h);
     }
+
+    // Living Animated Watercolor Gamcha Scarf streaming behind Raju in the monsoon wind!
+    ctx.save();
+    const scX = x + w * 0.53;
+    const scY = by + h * 0.42;
+    const wave1 = Math.sin(time * 18) * 7;
+    const wave2 = Math.cos(time * 18) * 10;
+    ctx.strokeStyle = 'rgba(138, 42, 38, 0.88)';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(scX, scY);
+    ctx.quadraticCurveTo(scX - 22, scY - 4 + wave1, scX - 44, scY + 2 + wave2);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(228, 214, 194, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 5]);
+    ctx.stroke();
+    ctx.restore();
 
     // Subtle spinning wheel highlight arcs so tires visibly rotate at speed!
     drawSpinBlur(ctx, x + w * 0.19, by + h * 0.85, 16, player.wheelAngle);
@@ -797,14 +816,14 @@ const PixelArt = (() => {
       drawActivePill(ctx, 'GARAM CHA FOCUS', state.player.teaTimer / 4.2, '#cca662', barX + barW * 0.5, 68);
     }
 
-    // --- Top-Right Stage Badge (safely left of Pause/Mute/Fullscreen) ---
+    // --- Top-Right Stage Badge (Full width available since controls live in side rails!) ---
     ctx.textAlign = 'right';
     ctx.fillStyle = '#e3d5b8';
-    ctx.font = '600 15px Georgia, serif';
-    ctx.fillText(`${ROMAN[round.num - 1] || round.num} · ${round.name}`, 1096, 38);
+    ctx.font = '600 16px Georgia, serif';
+    ctx.fillText(`${ROMAN[round.num - 1] || round.num} · ${round.name}`, 1254, 38);
     ctx.fillStyle = 'rgba(218, 206, 184, 0.72)';
     ctx.font = '500 11px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText(state.combo > 1 ? `CLOSE SHAVE ×${state.combo}` : `STAGE ${round.num} OF 5`, 1096, 56);
+    ctx.fillText(state.combo > 1 ? `CLOSE SHAVE ×${state.combo}` : `CHAPTER ${round.num} OF 5`, 1254, 56);
     ctx.textAlign = 'left';
 
     ctx.restore();
