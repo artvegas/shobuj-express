@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Shobuj Express: Dhaka Dash</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="arcade-frame">
+      <div class="rickshaw-trim top-trim"></div>
+
+      <div id="stage-wrap">
+        <canvas id="game-canvas" width="480" height="270"></canvas>
+
+        <!-- Title / Menu Overlay -->
+        <div id="title-overlay" class="overlay active">
+          <div class="title-card">
+            <div class="badge-pill">ORIGINAL PIXEL-ART RUNNER • GRAM TO DHAKA</div>
+            <h1 class="game-title">SHOBUJ EXPRESS</h1>
+            <div class="game-subtitle">DHAKA DASH</div>
+            <p class="story-blurb">
+              Drive <strong>Raju</strong> &amp; his souped-up CNG <strong>"Bijli"</strong> from sunrise village roads
+              to neon-lit Dhaka before nightfall — outrunning <strong>Inspector Babul</strong> across 5 stages!
+            </p>
+
+            <div class="stage-select-row" id="stage-select-row">
+              <button class="stage-chip active" data-stage="0">1. Village</button>
+              <button class="stage-chip" data-stage="1">2. Haat Bazar</button>
+              <button class="stage-chip" data-stage="2">3. River Ferry</button>
+              <button class="stage-chip" data-stage="3">4. Highway</button>
+              <button class="stage-chip" data-stage="4">5. Dhaka Night</button>
+            </div>
+
+            <div class="cta-row">
+              <button id="btn-start" class="pixel-btn primary">▶ START CHASE</button>
+              <button id="btn-mute-title" class="pixel-btn secondary">🔊 SOUND: ON</button>
+            </div>
+
+            <div class="controls-legend">
+              <span><kbd>SPACE</kbd> / <kbd>↑</kbd> Hop</span>
+              <span><kbd>↓</kbd> / <kbd>S</kbd> Squeeze-Duck</span>
+              <span><kbd>1</kbd> Boost</span>
+              <span><kbd>2</kbd> Horn</span>
+              <span><kbd>3</kbd> Tea Slow-Mo</span>
+              <span><kbd>4</kbd> Spring Jump</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage Intro Banner -->
+        <div id="stage-banner" class="banner hidden">
+          <div class="banner-tag" id="banner-round">ROUND 1 / 5</div>
+          <div class="banner-title" id="banner-name">SHONALI GRAM</div>
+          <div class="banner-sub" id="banner-sub">Dawn Village Dirt Road — Watch for cows &amp; puddles!</div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="pause-overlay" class="overlay hidden">
+          <div class="modal-card">
+            <h2>PAUSED</h2>
+            <p class="modal-sub">Inspector Babul is catching his breath...</p>
+            <div class="cta-row">
+              <button id="btn-resume" class="pixel-btn primary">▶ RESUME</button>
+              <button id="btn-restart-pause" class="pixel-btn secondary">↻ RETRY ROUND</button>
+              <button id="btn-menu-pause" class="pixel-btn ghost">⌂ TITLE</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Round Clear Overlay -->
+        <div id="clear-overlay" class="overlay hidden">
+          <div class="modal-card clear-card">
+            <div class="badge-pill success">ESCAPE SUCCESSFUL!</div>
+            <h2 id="clear-title">ROUND 1 CLEARED!</h2>
+            <p class="modal-sub" id="clear-flavor">You vaulted the bamboo canal bridge and left Inspector Babul in the dust!</p>
+            <div class="stats-grid">
+              <div class="stat-box"><span>SCORE</span><strong id="clear-score">0</strong></div>
+              <div class="stat-box"><span>TAKA COINS</span><strong id="clear-coins">0</strong></div>
+              <div class="stat-box"><span>CLOSE SHAVES</span><strong id="clear-shaves">0</strong></div>
+            </div>
+            <div class="cta-row">
+              <button id="btn-next-round" class="pixel-btn primary">NEXT ROUND ▶</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="gameover-overlay" class="overlay hidden">
+          <div class="modal-card danger-card">
+            <div class="badge-pill danger" id="gameover-reason">BUSTED BY INSPECTOR BABUL!</div>
+            <h2>METER OFF!</h2>
+            <p class="modal-sub" id="gameover-tip">Tip: Use Down (↓) to squeeze under low awnings, and graze hazards for Close Shave gas!</p>
+            <div class="stats-grid">
+              <div class="stat-box"><span>FINAL SCORE</span><strong id="go-score">0</strong></div>
+              <div class="stat-box"><span>BEST SCORE</span><strong id="go-best">0</strong></div>
+              <div class="stat-box"><span>ROUND</span><strong id="go-round">1 / 5</strong></div>
+            </div>
+            <div class="cta-row">
+              <button id="btn-retry" class="pixel-btn primary">↻ RETRY ROUND</button>
+              <button id="btn-menu-go" class="pixel-btn ghost">⌂ TITLE</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Victory Overlay -->
+        <div id="victory-overlay" class="overlay hidden">
+          <div class="modal-card victory-card">
+            <div class="badge-pill success">DHAKA HIGH COURT REACHED!</div>
+            <h2>DEED DELIVERED!</h2>
+            <p class="modal-sub">
+              Raju &amp; Bijli beat the sunset, saved Grandpa's sweet shop, and handed Inspector Babul a warm roshogolla!
+            </p>
+            <div class="stats-grid">
+              <div class="stat-box"><span>TOTAL SCORE</span><strong id="vic-score">0</strong></div>
+              <div class="stat-box"><span>TAKA COLLECTED</span><strong id="vic-coins">0</strong></div>
+              <div class="stat-box"><span>CLOSE SHAVES</span><strong id="vic-shaves">0</strong></div>
+            </div>
+            <div class="cta-row">
+              <button id="btn-play-again" class="pixel-btn primary">▶ PLAY AGAIN</button>
+              <button id="btn-menu-vic" class="pixel-btn ghost">⌂ STAGE SELECT</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- On-Screen Touch / Click Controls Bar (Always accessible below HUD) -->
+        <div id="hud-controls" class="hidden">
+          <div class="ability-bar">
+            <button class="ab-btn" id="ab-0" data-ab="0" title="CNG Boost (1 or J)">
+              <span class="ab-key">1</span>
+              <span class="ab-icon">🔥</span>
+              <span class="ab-name">BOOST</span>
+              <span class="ab-cost">30</span>
+            </button>
+            <button class="ab-btn" id="ab-1" data-ab="1" title="Air Horn (2 or K)">
+              <span class="ab-key">2</span>
+              <span class="ab-icon">📢</span>
+              <span class="ab-name">HORN</span>
+              <span class="ab-cost">25</span>
+            </button>
+            <button class="ab-btn" id="ab-2" data-ab="2" title="Tea Break Slow-Mo (3 or L)">
+              <span class="ab-key">3</span>
+              <span class="ab-icon">☕</span>
+              <span class="ab-name">CHA</span>
+              <span class="ab-cost">25</span>
+            </button>
+            <button class="ab-btn" id="ab-3" data-ab="3" title="Spring Jump (4 or Shift)">
+              <span class="ab-key">4</span>
+              <span class="ab-icon">🌀</span>
+              <span class="ab-name">SPRING</span>
+              <span class="ab-cost">20</span>
+            </button>
+          </div>
+
+          <div class="action-bar">
+            <button class="act-btn" id="btn-duck" title="Hold to Squeeze-Duck (Down / S)">↓ DUCK</button>
+            <button class="act-btn jump-btn" id="btn-jump" title="Tap/Hold to Hop (Space / Up)">↑ HOP</button>
+            <button class="act-btn mini-btn" id="btn-pause" title="Pause (P / Esc)">⏸</button>
+            <button class="act-btn mini-btn" id="btn-mute" title="Toggle Sound (M)">🔊</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="rickshaw-trim bottom-trim"></div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/backgrounds.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
