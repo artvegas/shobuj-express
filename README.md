@@ -1,35 +1,28 @@
-# Shobuj Express — Dhaka Dash
+# Shobuj Express — First-Person Bangladesh CNG Simulator
 
-An atmospheric 2D runner set across monsoon-soaked Bangladesh — race from misty rural village roads and river ferries into rain-lit Old Dhaka in Raju's weathered green CNG auto-rickshaw **"Bijli"** while outrunning **Inspector Babul** across 5 chapters.
+Sit behind the handlebars of a weathered green Bangladeshi CNG auto-rickshaw in moody monsoon watercolor — rushing passengers down **undivided two-way village roads** while dodging fast oncoming **Bangladesh Express Coach Buses**, stubborn village cows, slow cycle-rickshaws, and sudden human jaywalkers.
 
-## Play Online
+## Play Live
 
-- **Live Web / Mobile Build:** https://wordsquare.app/shobuj-express/
-- Or open `index.html` locally in any modern browser (zero build step required).
+- **Play in Browser / Phone (Horizontal):** https://wordsquare.app/shobuj-express/
+- Or open `index.html` locally in any modern browser.
 
-## Controls (Touch & Desktop)
+## Route 1: Shonali Gram → Upazila Bus Stand (4.2 km)
 
-| Input | Action |
-| :--- | :--- |
-| **Touch Right / Swipe ↑** or `Space` / `↑` / `W` | Hop *(hold briefly for higher arc; land on truck & BRTC bus roofs; swipe ↑ mid-air for Spring Vault)* |
-| **Touch Left / Swipe ↓** or `↓` / `S` | Two-Wheel Squeeze-Duck *(slip under clotheslines, damp awnings & toll bars; fast-drop mid-air)* |
-| `1` / `J` or **NITRO** | **CNG Nitro** *(30 Pressure — smash barriers & shove police back)* |
-| `2` / `K` or **HORN** | **Air Horn Blast** *(25 Pressure — startle cows, shatter hazards & stun pursuers)* |
-| `3` / `L` or **CHA** | **Garam Cha Focus** *(25 Pressure — slow-motion focus)* |
-| `4` / `Shift` or **VAULT** | **Spring Vault** *(20 Pressure — high-altitude leap onto double-decker buses)* |
-| `P` / `Esc` | Pause |
-| `M` | Mute / Unmute soundtrack & SFX |
+Deliver **Khala** and her steaming pot of wedding *Kacchi Biryani* in 82 seconds across 5 distinct village zones:
+1. **01. Chatai Alley** — Woven bamboo huts, rusted tin roofs & jaywalking villagers stepping off the verge
+2. **02. Taal Palm Straight** — Iconic whitewashed red-banded *Taal* palms & flooded paddies with fast oncoming Express Coach Buses
+3. **03. Pukur S-Curves** — Sweeping blind S-bends beside the murky village pond, red-white guard posts, cows & floral cycle-rickshaws
+4. **04. Canal Bridge & Haat** — Narrow bridge crossing into a lantern-lit village market bottleneck
+5. **05. Upazila Stand** — Final wet-tarmac sprint to the drop-off arch
 
-## The 5 Chapters
+## Controls (Touch & Keyboard — Zero-Overlap Side Rails)
 
-1. **I. Shonali Gram** — Monsoon village road with arching rain-trees, murky *pukur* ponds, tin-roofed *chatai* huts, hanging laundry & wandering cattle
-2. **II. Haat Bazar** — Rain-swept rural market lined with lantern-lit stalls, sagging damp tarps & clay pottery
-3. **III. Meghna Ghat** — Overcast river crossing across rusted wet iron ferry decks with drifting wooden *nouka* sailboats
-4. **IV. Dhaka Highway** — Smoky dusk highway past brick kilns (*eet bhata*), rideable painted cargo trucks & toll arms
-5. **V. Old Dhaka Night** — Rain-soaked city noir beneath Curzon Hall's Mughal domes, tangled wires, floral cycle-rickshaws & red BRTC double-decker buses
-
-## Visual & Technical Highlights
-
-- **Cinematic Oil-Wash Realism (`1280×720` HD Canvas):** Seamless hand-painted monsoon backdrops (`assets/bg_*.jpg`), despilled transparent vehicle/character paintings (`assets/spr_*.png`), real-time volumetric headlight cones, diffused red-blue siren fog bloom, wet-asphalt reflections, slanted monsoon rain with road splash ripples, drifting mist, and 35mm film grain.
-- **Mobile-First Horizontal Design:** Safe-area landscape viewport, automatic portrait rotate prompt with fullscreen orientation lock, multi-touch swipe/hold gestures, haptic feedback, and smoked-glass dual-thumb pads.
-- **Procedural Web Audio Engine:** Synthesized Bengali folk-inspired rhythm, dual-tone CNG air horn, engine/rain effects, and police whistles.
+| Action | Touch (Side Rails + Windshield) | Keyboard |
+| :--- | :--- | :--- |
+| **Steer** | Left Rail `◀ / ▶` OR **drag horizontally on the windshield** | `A / D` or `← / →` |
+| **Throttle / Brake** | Right Rail `GAS` (with `AUTO` cruise toggle) · Left Rail `BRAKE` | `W / ↑` · `S / ↓` |
+| **CNG Horn** *(startles jaywalkers)* | Right Rail `HORN` | `Space` or `H` |
+| **High-Beam Flash** *(warns overtaking buses)* | Right Rail `FLASH` | `F` |
+| **CNG Nitro** *(charged by Close Passes)* | Right Rail `NITRO` | `Shift` or `N` |
+| **Pause / Mute** | Top-Right Rail `⏸` / `🔊` | `P` / `M` |

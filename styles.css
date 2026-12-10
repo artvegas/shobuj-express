@@ -67,7 +67,7 @@ html, body {
 
 /* Dedicated Left & Right Side Controller Rails (NEVER overlap gameplay!) */
 .ctrl-rail {
-  width: clamp(92px, 12.5vw, 138px);
+  width: clamp(98px, 13.5vw, 148px);
   flex-shrink: 0;
   background: linear-gradient(180deg, #101613 0%, #0a0e0c 100%);
   border-color: rgba(204, 166, 98, 0.22);
@@ -75,8 +75,8 @@ html, body {
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  padding: clamp(8px, 2vh, 16px) clamp(6px, 1vw, 10px);
-  gap: clamp(6px, 1.5vh, 12px);
+  padding: clamp(6px, 1.5vh, 14px) clamp(5px, 0.9vw, 10px);
+  gap: clamp(4px, 1vh, 10px);
   z-index: 20;
 }
 
@@ -128,7 +128,7 @@ html, body {
 .ab-btn {
   position: relative;
   width: 100%;
-  height: clamp(46px, 11.5vh, 66px);
+  height: clamp(38px, 10.5vh, 58px);
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 7px;
@@ -191,10 +191,17 @@ html, body {
   margin-top: 3px;
 }
 
-/* Ergonomic Full-Width Rail Thumb Pads */
+/* Ergonomic Full-Width Rail Thumb Pads & Dual Steering Buttons */
+.steer-pair {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
 .thumb-pad {
   width: 100%;
-  height: clamp(72px, 24vh, 128px);
+  height: clamp(58px, 20vh, 108px);
   border-radius: 9px;
   font-family: var(--sans);
   color: var(--parchment);
@@ -205,6 +212,18 @@ html, body {
   cursor: pointer;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
   transition: transform 0.06s ease, background 0.08s ease;
+}
+
+.thumb-pad.steer-pad {
+  height: clamp(72px, 26vh, 126px);
+  background: linear-gradient(180deg, rgba(28, 38, 34, 0.94) 0%, rgba(16, 22, 20, 0.98) 100%);
+  border: 1.5px solid rgba(204, 166, 98, 0.55);
+}
+
+.thumb-pad.steer-pad.pressed, .thumb-pad.steer-pad:active {
+  transform: scale(0.94);
+  background: rgba(52, 82, 66, 0.96);
+  border-color: var(--brass);
 }
 
 .thumb-pad.jump-pad {

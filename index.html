@@ -6,17 +6,17 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#0d110f" />
-  <title>Shobuj Express — Dhaka Dash</title>
+  <meta name="theme-color" content="#0a0e0c" />
+  <title>Shobuj Express — First-Person Bangladesh CNG Simulator</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Portrait-mode gentle prompt on mobile devices -->
+  <!-- Portrait Rotate Prompt -->
   <div id="rotate-overlay" class="rotate-overlay hidden">
     <div class="rotate-card">
       <div class="rotate-phone-icon">↻</div>
       <h2>ROTATE FOR LANDSCAPE</h2>
-      <p><strong>Shobuj Express</strong> plays in widescreen horizontal mode with dedicated side touch controls and zero screen clutter.</p>
+      <p><strong>Shobuj Express</strong> plays in widescreen first-person cockpit view with zero-overlap side driving rails.</p>
       <div class="cta-row">
         <button id="btn-force-landscape" class="ui-btn primary">FULLSCREEN LANDSCAPE</button>
         <button id="btn-dismiss-rotate" class="ui-btn ghost">PLAY ANYWAY</button>
@@ -25,101 +25,80 @@
   </div>
 
   <div id="app">
-    <div id="arcade-frame" class="mode-menu">
-      <!-- LEFT CONTROLLER RAIL (Outside the gameplay canvas — ZERO overlap!) -->
+    <div id="arcade-frame">
+      <!-- LEFT DRIVING RAIL (Completely Outside Windshield — ZERO overlap!) -->
       <aside id="rail-left" class="ctrl-rail left-rail hidden">
         <div class="rail-abilities">
-          <button class="ab-btn" id="ab-0" data-ab="0" title="CNG Nitro (1 / J)">
-            <span class="ab-key">1</span>
-            <span class="ab-cost">30</span>
-            <span class="ab-glyph">▲</span>
-            <span class="ab-name">NITRO</span>
+          <button class="ab-btn ready" id="btn-brake" title="Brake (↓ / S)">
+            <span class="ab-key">S</span>
+            <span class="ab-glyph">■</span>
+            <span class="ab-name">BRAKE</span>
           </button>
-          <button class="ab-btn" id="ab-1" data-ab="1" title="Air Horn Blast (2 / K)">
-            <span class="ab-key">2</span>
-            <span class="ab-cost">25</span>
-            <span class="ab-glyph">◎</span>
-            <span class="ab-name">HORN</span>
+          <button class="ab-btn active-ab" id="btn-auto" title="Toggle Auto-Cruise Throttle">
+            <span class="ab-glyph">◉</span>
+            <span class="ab-name">AUTO ON</span>
           </button>
         </div>
-        <button class="thumb-pad duck-pad" id="btn-duck" title="Hold to Squeeze-Duck (↓ / S)">
-          <span class="pad-arrow">↓</span>
-          <span class="pad-label">DUCK</span>
-        </button>
+        <div class="steer-pair">
+          <button class="thumb-pad steer-pad" id="btn-steer-l" title="Steer Left (← / A)">
+            <span class="pad-arrow">◀</span>
+            <span class="pad-label">LEFT</span>
+          </button>
+          <button class="thumb-pad steer-pad" id="btn-steer-r" title="Steer Right (→ / D)">
+            <span class="pad-arrow">▶</span>
+            <span class="pad-label">RIGHT</span>
+          </button>
+        </div>
       </aside>
 
-      <!-- CENTER PURE UNOBSTRUCTED WATERCOLOR CANVAS -->
+      <!-- CENTER PURE UNOBSTRUCTED FIRST-PERSON WATERCOLOR COCKPIT -->
       <main id="stage-wrap">
         <canvas id="game-canvas" width="1280" height="720"></canvas>
 
-        <!-- Full-canvas multi-touch gesture layer -->
+        <!-- Drag-to-Steer Touch Surface -->
         <div id="touch-surface" class="touch-surface hidden" aria-hidden="true"></div>
 
         <!-- Title Overlay -->
         <div id="title-overlay" class="overlay active">
           <div class="title-card">
-            <div class="eyebrow">MONSOON WATERCOLOR RUNNER · GRAM TO DHAKA</div>
+            <div class="eyebrow">FIRST-PERSON BANGLADESH CNG SIMULATOR</div>
             <h1 class="game-title">SHOBUJ EXPRESS</h1>
-            <div class="game-subtitle">DHAKA DASH</div>
+            <div class="game-subtitle">ROUTE 1 · SHONALI GRAM TO UPAZILA STAND</div>
             <p class="story-blurb">
-              Outrun Inspector Babul across hand-painted monsoon Bengal — from misty village roads and river crossings
-              into Old Dhaka before nightfall.
+              <strong>Passenger:</strong> Khala with a steaming pot of wedding Kacchi Biryani.<br />
+              Deliver her <strong>4.2 km</strong> down undivided two-way monsoon village roads in <strong>82s</strong> — dodging
+              fast oncoming <strong>Bangladesh Express Coach Buses</strong>, stubborn cows, and sudden jaywalkers!
             </p>
 
-            <div class="stage-select-row" id="stage-select-row">
-              <button class="stage-chip active" data-stage="0">I. Shonali Gram</button>
-              <button class="stage-chip" data-stage="1">II. Haat Bazar</button>
-              <button class="stage-chip" data-stage="2">III. Meghna Ghat</button>
-              <button class="stage-chip" data-stage="3">IV. Highway</button>
-              <button class="stage-chip" data-stage="4">V. Old Dhaka</button>
-            </div>
-
             <div class="cta-row">
-              <button id="btn-start" class="ui-btn primary">BEGIN ESCAPE</button>
+              <button id="btn-start" class="ui-btn primary">START METER · DRIVE</button>
               <button id="btn-mute-title" class="ui-btn secondary">SOUND: ON</button>
               <button id="btn-fullscreen-title" class="ui-btn ghost">FULLSCREEN</button>
             </div>
 
             <div class="controls-legend">
-              <span><strong>Touch:</strong> Side Rails or Swipe ↑ Hop / ↓ Duck</span>
-              <span><strong>Keys:</strong> <kbd>Space</kbd> Hop · <kbd>↓</kbd> Duck · <kbd>1–4</kbd> Abilities</span>
+              <span><strong>Touch:</strong> ◀/▶ Rails or Drag Windshield · HORN · FLASH · NITRO</span>
+              <span><strong>Keys:</strong> <kbd>A/D</kbd> Steer · <kbd>W/S</kbd> Gas/Brake · <kbd>Space</kbd> Horn · <kbd>F</kbd> Flash · <kbd>Shift</kbd> Nitro</span>
             </div>
           </div>
         </div>
 
-        <!-- Whisper-Clean Chapter Title (never blocks the road!) -->
-        <div id="stage-banner" class="banner hidden">
-          <div class="banner-tag" id="banner-round">CHAPTER 1 OF 5</div>
-          <div class="banner-title" id="banner-name">SHONALI GRAM</div>
-          <div class="banner-sub" id="banner-sub">Monsoon Village Road</div>
+        <!-- Whisper-Thin Zone Transition Title -->
+        <div id="zone-banner" class="banner hidden">
+          <div class="banner-tag" id="zone-code">ZONE 01 · SHONALI GRAM</div>
+          <div class="banner-title" id="zone-title">CHATAI ALLEY</div>
+          <div class="banner-sub" id="zone-sub">Woven bamboo huts &amp; jaywalking villagers</div>
         </div>
 
         <!-- Pause Overlay -->
         <div id="pause-overlay" class="overlay hidden">
           <div class="modal-card">
             <h2>PAUSED</h2>
-            <p class="modal-sub">Monsoon rain taps the corrugated tin while the sirens wait...</p>
+            <p class="modal-sub">Khala holds onto her Kacchi pot while the rain beats the canvas roof...</p>
             <div class="cta-row">
-              <button id="btn-resume" class="ui-btn primary">RESUME</button>
-              <button id="btn-restart-pause" class="ui-btn secondary">RETRY</button>
+              <button id="btn-resume" class="ui-btn primary">RESUME DRIVE</button>
+              <button id="btn-restart-pause" class="ui-btn secondary">RESTART ROUTE</button>
               <button id="btn-menu-pause" class="ui-btn ghost">TITLE</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Round Clear Overlay -->
-        <div id="clear-overlay" class="overlay hidden">
-          <div class="modal-card">
-            <div class="eyebrow success">CHECKPOINT CLEARED</div>
-            <h2 id="clear-title">CHAPTER 1 CLEARED</h2>
-            <p class="modal-sub" id="clear-flavor">You cleared the bamboo canal bridge and left the patrol behind.</p>
-            <div class="stats-grid">
-              <div class="stat-box"><span>SCORE</span><strong id="clear-score">0</strong></div>
-              <div class="stat-box"><span>TAKA</span><strong id="clear-coins">0</strong></div>
-              <div class="stat-box"><span>CLOSE SHAVES</span><strong id="clear-shaves">0</strong></div>
-            </div>
-            <div class="cta-row">
-              <button id="btn-next-round" class="ui-btn primary">CONTINUE JOURNEY →</button>
             </div>
           </div>
         </div>
@@ -127,16 +106,16 @@
         <!-- Game Over Overlay -->
         <div id="gameover-overlay" class="overlay hidden">
           <div class="modal-card">
-            <div class="eyebrow danger" id="gameover-reason">INTERCEPTED BY INSPECTOR BABUL</div>
+            <div class="eyebrow danger" id="go-reason">RIDE INTERRUPTED</div>
             <h2>METER OFF</h2>
-            <p class="modal-sub" id="gameover-tip">Hold DUCK or swipe ↓ to slip under clotheslines &amp; toll bars. Graze hazards for Close Shave gas.</p>
+            <p class="modal-sub" id="go-tip">Swerve onto the muddy shoulder when an oncoming Express Coach overtakes into your lane!</p>
             <div class="stats-grid">
-              <div class="stat-box"><span>SCORE</span><strong id="go-score">0</strong></div>
-              <div class="stat-box"><span>BEST</span><strong id="go-best">0</strong></div>
-              <div class="stat-box"><span>STAGE</span><strong id="go-round">1 / 5</strong></div>
+              <div class="stat-box"><span>DISTANCE</span><strong id="go-dist">0.0 / 4.2 km</strong></div>
+              <div class="stat-box"><span>FARE EARNED</span><strong id="go-fare">৳ 250</strong></div>
+              <div class="stat-box"><span>CLOSE PASSES</span><strong id="go-passes">0</strong></div>
             </div>
             <div class="cta-row">
-              <button id="btn-retry" class="ui-btn primary">RETRY CHAPTER</button>
+              <button id="btn-retry" class="ui-btn primary">DRIVE AGAIN</button>
               <button id="btn-menu-go" class="ui-btn ghost">TITLE</button>
             </div>
           </div>
@@ -145,25 +124,25 @@
         <!-- Victory Overlay -->
         <div id="victory-overlay" class="overlay hidden">
           <div class="modal-card">
-            <div class="eyebrow success">CURZON HALL · HIGH COURT REACHED</div>
-            <h2>DEED DELIVERED</h2>
+            <div class="eyebrow success">UPAZILA BUS STAND REACHED!</div>
+            <h2 id="vic-stars">★★★★★</h2>
             <p class="modal-sub">
-              Raju and Bijli outran the monsoon night, delivered the land deed on time, and saved Grandpa's village sweet shop.
+              Khala made it to the wedding with the Kacchi Biryani still piping hot — and tipped you generously!
             </p>
             <div class="stats-grid">
-              <div class="stat-box"><span>TOTAL SCORE</span><strong id="vic-score">0</strong></div>
-              <div class="stat-box"><span>TAKA</span><strong id="vic-coins">0</strong></div>
-              <div class="stat-box"><span>CLOSE SHAVES</span><strong id="vic-shaves">0</strong></div>
+              <div class="stat-box"><span>TOTAL FARE</span><strong id="vic-fare">৳ 500</strong></div>
+              <div class="stat-box"><span>TIME LEFT</span><strong id="vic-time">18.4s</strong></div>
+              <div class="stat-box"><span>CLOSE PASSES</span><strong id="vic-passes">0</strong></div>
             </div>
             <div class="cta-row">
-              <button id="btn-play-again" class="ui-btn primary">PLAY AGAIN</button>
-              <button id="btn-menu-vic" class="ui-btn ghost">CHAPTERS</button>
+              <button id="btn-play-again" class="ui-btn primary">DRIVE AGAIN</button>
+              <button id="btn-menu-vic" class="ui-btn ghost">TITLE</button>
             </div>
           </div>
         </div>
       </main>
 
-      <!-- RIGHT CONTROLLER RAIL (Outside the gameplay canvas — ZERO overlap!) -->
+      <!-- RIGHT DRIVING RAIL (Completely Outside Windshield — ZERO overlap!) -->
       <aside id="rail-right" class="ctrl-rail right-rail hidden">
         <div class="rail-utility">
           <button class="util-btn" id="btn-pause" title="Pause (P / Esc)">⏸</button>
@@ -171,32 +150,33 @@
           <button class="util-btn" id="btn-fullscreen" title="Fullscreen Landscape">⛶</button>
         </div>
         <div class="rail-abilities">
-          <button class="ab-btn" id="ab-2" data-ab="2" title="Garam Cha Slow-Mo (3 / L)">
-            <span class="ab-key">3</span>
-            <span class="ab-cost">25</span>
-            <span class="ab-glyph">◈</span>
-            <span class="ab-name">CHA</span>
+          <button class="ab-btn ready" id="btn-horn" title="CNG Horn — Startle Jaywalkers (Space / H)">
+            <span class="ab-key">H</span>
+            <span class="ab-glyph">◎</span>
+            <span class="ab-name">HORN</span>
           </button>
-          <button class="ab-btn" id="ab-3" data-ab="3" title="Spring Vault (4 / Shift)">
-            <span class="ab-key">4</span>
-            <span class="ab-cost">20</span>
-            <span class="ab-glyph">⇪</span>
-            <span class="ab-name">VAULT</span>
+          <button class="ab-btn ready" id="btn-flash" title="High-Beam Flash — Warn Overtaking Buses (F)">
+            <span class="ab-key">F</span>
+            <span class="ab-glyph">☀</span>
+            <span class="ab-name">FLASH</span>
+          </button>
+          <button class="ab-btn ready" id="btn-nitro" title="CNG Cylinder Nitro (Shift)">
+            <span class="ab-key">⇧</span>
+            <span class="ab-glyph">▲</span>
+            <span class="ab-name">NITRO</span>
           </button>
         </div>
-        <button class="thumb-pad jump-pad" id="btn-jump" title="Tap / Hold to Hop (Space / ↑)">
+        <button class="thumb-pad jump-pad" id="btn-gas" title="Hold for Full Throttle (↑ / W)">
           <span class="pad-arrow">↑</span>
-          <span class="pad-label">HOP</span>
+          <span class="pad-label">GAS</span>
         </button>
       </aside>
     </div>
   </div>
 
-  <script src="js/assets.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/levels.js"></script>
-  <script src="js/sprites.js"></script>
-  <script src="js/backgrounds.js"></script>
-  <script src="js/game.js"></script>
+  <script src="js/sim_assets.js"></script>
+  <script src="js/sim_audio.js"></script>
+  <script src="js/sim_route.js"></script>
+  <script src="js/sim_engine.js"></script>
 </body>
 </html>
